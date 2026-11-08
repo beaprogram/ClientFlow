@@ -5,12 +5,16 @@ import { api } from '../lib/api';
 const fmtMs = (ms: number | null) => (ms == null ? '—' : ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`);
 
 /** Small operational summary: processing latency and CRM delivery health over 24 h. */
-export function OpsHealth() {
-  const { data } = useQuery({
+export function useOpsMetrics() {
+  return useQuery({
     queryKey: ['ops-metrics'],
     queryFn: () => api<OpsMetricsDTO>('GET', '/ops/metrics?hours=24'),
     refetchInterval: 10_000,
   });
+}
+
+export function OpsHealth() {
+  const { data } = useOpsMetrics();
   if (!data) return null;
   const c = data.crm.byStatus;
   const stats: [string, string, string?][] = [

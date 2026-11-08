@@ -215,3 +215,8 @@ legend { font-weight: 600; font-size: 0.925rem; margin-bottom: 0.25rem; }
 .health-stat dd { margin: 0.2rem 0 0; display: grid; }
 .health-value { font-size: 1.35rem; font-weight: 700; }
 .health-alert { border-color: #fda29b; background: var(--danger-bg); }
+
+/* Phase 5 */
+.alert-success { background: var(--ok-bg); border-color: #abefc6; color: var(--ok); }
+.confirm { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.35rem 0.5rem; font-size: 0.925rem; font-weight: 600; }
+[role='tabpanel']:focus-visible { outline-offset: 4px; }

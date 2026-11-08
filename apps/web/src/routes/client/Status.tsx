@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { DOCUMENT_KIND_LABELS, type ApplicationDTO } from '@clientflow/shared';
 import { ProcessingBadge, StatusBadge } from '../../components/StatusBadge';
 import { api, formatDate } from '../../lib/api';
+import { usePageTitle } from '../../lib/usePageTitle';
 
 const MESSAGES: Partial<Record<ApplicationDTO['status'], string>> = {
   submitted: 'We received your application.',
@@ -11,12 +12,19 @@ const MESSAGES: Partial<Record<ApplicationDTO['status'], string>> = {
 };
 
 export function Status({ applicationId }: { applicationId: string }) {
+  usePageTitle('Your application');
   const { data: app } = useQuery({
     queryKey: ['application', applicationId],
     queryFn: () => api<ApplicationDTO>('GET', `/applications/${applicationId}`),
-    // Poll while documents are being processed.
-    refetchInterval: (q) =>
-      q.state.data?.documents.some((d) => d.processingStatus === 'pending' || d.processingStatus === 'processing') ? 2000 : false,
+    // Poll while the application or any document is still being processed. Keying on the
+    // application status (not only documents) matters: a response read between the worker's
+    // commits can show every document complete while the application still says "processing".
+    refetchInterval: (q) => {
+      const d = q.state.data;
+      if (!d) return false;
+      const busy = d.status === 'submitted' || d.status === 'processing' || d.documents.some((x) => x.processingStatus === 'pending' || x.processingStatus === 'processing');
+      return busy ? 2000 : false;
+    },
   });
   if (!app) return <p className="page-loading">Loading…</p>;
 

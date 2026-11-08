@@ -1,4 +1,3 @@
-import { SQSClient, PurgeQueueCommand } from '@aws-sdk/client-sqs';
 import postgres from 'postgres';
 import { createDb } from '@clientflow/db';
 import { ensureSchema } from '../../mock-crm/src/server.js';
@@ -19,8 +18,6 @@ export default async function globalSetup() {
   await crmSql`truncate mock_crm.idempotency_keys, mock_crm.clients`;
   await crmSql.end();
   await close();
-  const sqs = new SQSClient({ region: 'us-east-1', endpoint: 'http://localhost:4566', credentials: { accessKeyId: 'test', secretAccessKey: 'test' } });
-  await sqs
-    .send(new PurgeQueueCommand({ QueueUrl: 'http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/doc-processing-e2e' }))
-    .catch(() => {});
+  // No queue purge: SQS may also drop messages sent within 60s of a purge. Stale messages are
+  // harmless — their jobs don't exist in the reset database, so the worker just acknowledges them.
 }

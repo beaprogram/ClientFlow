@@ -4,6 +4,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import type { SessionUser } from '@clientflow/shared';
 import { api, ApiError } from '../../lib/api';
 import { homeFor, useMe } from '../../lib/auth';
+import { usePageTitle } from '../../lib/usePageTitle';
 
 const DEMO = [
   { email: 'maya@clientflow.test', label: 'Maya Chen (client)' },
@@ -20,6 +21,7 @@ export function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  usePageTitle('Sign in');
 
   if (me) return <Navigate to={homeFor(me.role)} replace />;
 

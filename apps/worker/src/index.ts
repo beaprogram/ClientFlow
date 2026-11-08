@@ -120,12 +120,15 @@ async function handle(m: Message) {
     await sqs.send(new DeleteMessageCommand({ QueueUrl: queueUrl, ReceiptHandle: m.ReceiptHandle! }));
     return;
   }
-  // Model calls can outlast the queue's 60s visibility timeout; keep extending it while we work.
-  const heartbeat = setInterval(() => {
+  // The queue's default visibility timeout is deliberately short, so a message handed to a poll
+  // whose worker has died (e.g. during a restart) becomes visible again quickly. A live worker
+  // claims 60s straight away and keeps extending it while it works (model calls can be slow).
+  const extend = () =>
     sqs
       .send(new ChangeMessageVisibilityCommand({ QueueUrl: queueUrl, ReceiptHandle: m.ReceiptHandle!, VisibilityTimeout: 60 }))
       .catch((err) => log.warn({ err, jobId: body.jobId }, 'Visibility heartbeat failed'));
-  }, 30_000);
+  await extend();
+  const heartbeat = setInterval(extend, 30_000);
   try {
     const outcome = await processJob(deps, { jobId: body.jobId }, receiveCount);
     if (outcome === 'ack') {

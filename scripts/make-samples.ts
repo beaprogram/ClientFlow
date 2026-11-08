@@ -8,6 +8,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { PDFDocument, StandardFonts, degrees, rgb, type PDFPage, type PDFFont } from 'pdf-lib';
+import { addressLines, DEMO_PEOPLE } from './demo-people.js';
 
 const OUT = new URL('../samples/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -26,7 +27,7 @@ function watermark(page: PDFPage, font: PDFFont) {
   });
 }
 
-async function idDocument(): Promise<Uint8Array> {
+async function idDocument(name = person.name, dob = person.dob): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const font = await pdf.embedFont(StandardFonts.Helvetica);
@@ -36,7 +37,7 @@ async function idDocument(): Promise<Uint8Array> {
   page.drawRectangle({ x: 30, y: 110, width: 120, height: 150, color: rgb(0.8, 0.84, 0.9) });
   page.drawText('PHOTO', { x: 68, y: 180, size: 12, font: bold, color: rgb(0.5, 0.55, 0.65) });
   const rows: [string, string][] = [
-    ['Name', person.name.toUpperCase()], ['Date of birth', person.dob], ['Document no.', 'EX-0000-SAMPLE'],
+    ['Name', name.toUpperCase()], ['Date of birth', dob], ['Document no.', 'EX-0000-SAMPLE'],
     ['Date of issue', '15 JUN 2022'], ['Date of expiry', '15 JUN 2032'],
   ];
   rows.forEach(([k, v], i) => {
@@ -47,7 +48,7 @@ async function idDocument(): Promise<Uint8Array> {
   return pdf.save();
 }
 
-async function proofOfAddress(address: string[], ageDays = 20): Promise<Uint8Array> {
+async function proofOfAddress(address: string[], ageDays = 20, name = person.name): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const font = await pdf.embedFont(StandardFonts.Helvetica);
@@ -58,7 +59,7 @@ async function proofOfAddress(address: string[], ageDays = 20): Promise<Uint8Arr
   page.drawText('Electricity statement', { x: 50, y: 758, size: 12, font });
   page.drawText(`Statement date: ${fmt}`, { x: 360, y: 780, size: 11, font });
   page.drawText('Account: 0000-SAMPLE-0000', { x: 360, y: 764, size: 11, font });
-  page.drawText(person.name, { x: 50, y: 700, size: 12, font: bold });
+  page.drawText(name, { x: 50, y: 700, size: 12, font: bold });
   address.forEach((l, i) => page.drawText(l, { x: 50, y: 684 - i * 15, size: 12, font }));
   page.drawText('Service address', { x: 50, y: 610, size: 10, font: bold, color: rgb(0.4, 0.4, 0.4) });
   page.drawText(address.join(', '), { x: 50, y: 594, size: 11, font });
@@ -82,5 +83,13 @@ const files: [string, Uint8Array][] = [
   ['maya_id_missing.pdf', await idDocument()],
   ['maya_id_lowconf.pdf', await idDocument()],
 ];
+// One consistent document set per demo client, so the document matches the person on screen.
+const dobLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).toUpperCase();
+for (const d of DEMO_PEOPLE) {
+  if (d.key === 'maya') continue; // Maya's set is above
+  files.push([d.id, await idDocument(d.form.legalName, dobLabel(d.form.dateOfBirth))]);
+  files.push([d.poa, await proofOfAddress(d.poaAddress ?? addressLines(d.form), d.poaAgeDays ?? 20, d.form.legalName)]);
+}
+
 for (const [name, bytes] of files) writeFileSync(new URL(name, OUT), bytes);
 console.log(`Wrote ${files.length} synthetic documents to samples/`);

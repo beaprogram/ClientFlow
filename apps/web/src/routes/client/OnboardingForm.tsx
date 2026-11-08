@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm, type FieldPath } from 'react-hook-form';
 import {
   DOCUMENT_KIND_LABELS,
@@ -12,6 +12,7 @@ import {
 } from '@clientflow/shared';
 import { FileUpload } from '../../components/FileUpload';
 import { api, ApiError } from '../../lib/api';
+import { usePageTitle } from '../../lib/usePageTitle';
 
 const FIELDS: { name: keyof FormValues; label: string; type?: string; autoComplete?: string; optional?: boolean; hint?: string; wide?: boolean }[] = [
   { name: 'legalName', label: 'Full legal name', autoComplete: 'name', hint: 'As it appears on your identification document.', wide: true },
@@ -36,10 +37,11 @@ export function OnboardingForm({ application }: { application: ApplicationDTO })
   const summaryRef = useRef<HTMLDivElement>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [missingDocs, setMissingDocs] = useState<DocumentKind[]>([]);
-  const [saved, setSaved] = useState(false);
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  usePageTitle(application.status === 'awaiting_client' ? 'Update your application' : 'Open your account');
 
   const defaults = Object.fromEntries(FIELDS.map((f) => [f.name, application.form[f.name] ?? ''])) as FormValues;
-  const { register, handleSubmit, getValues, setError, formState: { errors, isSubmitting } } = useForm<FormValues>({
+  const { register, handleSubmit, getValues, setError, watch, formState: { errors, isSubmitting } } = useForm<FormValues>({
     resolver: zodResolver(onboardingFormSchema),
     defaultValues: defaults,
     mode: 'onTouched',
@@ -50,14 +52,31 @@ export function OnboardingForm({ application }: { application: ApplicationDTO })
   const requested = application.infoRequest?.documentKinds ?? [];
 
   async function saveDraft() {
-    setSaved(false);
+    setSaveState('saving');
     try {
       await api('PUT', `/applications/${application.id}`, getValues());
-      setSaved(true);
+      setSaveState('saved');
     } catch {
-      setFormError('Your progress could not be saved. Please try again.');
+      setSaveState('error');
     }
   }
+
+  // Autosave a second after the client stops typing, so nothing is lost if they leave.
+  const saveRef = useRef(saveDraft);
+  saveRef.current = saveDraft;
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const sub = watch((_values, { type }) => {
+      if (type !== 'change') return;
+      setSaveState('idle');
+      clearTimeout(timer);
+      timer = setTimeout(() => saveRef.current(), 1000);
+    });
+    return () => {
+      sub.unsubscribe();
+      clearTimeout(timer);
+    };
+  }, [watch]);
 
   async function onValid(values: FormValues) {
     setFormError(null);
@@ -94,7 +113,7 @@ export function OnboardingForm({ application }: { application: ApplicationDTO })
   return (
     <div className="container">
       <h1>{application.status === 'awaiting_client' ? 'Update your application' : 'Open your account'}</h1>
-      <p className="lead">We need a few details and two supporting documents. Your progress is saved when you choose “Save progress”.</p>
+      <p className="lead">We need a few details and two supporting documents. Your progress is saved automatically, so you can come back later.</p>
 
       {application.infoRequest && (
         <div className="alert alert-info" role="status">
@@ -177,7 +196,11 @@ export function OnboardingForm({ application }: { application: ApplicationDTO })
           <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
             {isSubmitting ? 'Submitting…' : application.status === 'awaiting_client' ? 'Resubmit application' : 'Submit application'}
           </button>
-          <span aria-live="polite" className="muted">{saved && 'Progress saved.'}</span>
+          <span aria-live="polite" className={saveState === 'error' ? 'field-error' : 'muted'}>
+            {saveState === 'saving' && 'Saving…'}
+            {saveState === 'saved' && 'All changes saved.'}
+            {saveState === 'error' && 'Your progress could not be saved. Check your connection and try again.'}
+          </span>
         </div>
       </form>
     </div>

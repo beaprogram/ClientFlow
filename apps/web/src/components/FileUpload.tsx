@@ -96,6 +96,7 @@ export function FileUpload({ applicationId, kind, current, hint, error, highligh
         accept={ALLOWED_UPLOAD_MIME_TYPES.join(',')}
         aria-describedby={describedBy}
         aria-invalid={Boolean(shownError)}
+        tabIndex={-1} /* the visible button is the single keyboard stop */
         disabled={state.phase === 'uploading'}
         onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
       />
@@ -103,6 +104,8 @@ export function FileUpload({ applicationId, kind, current, hint, error, highligh
         type="button"
         className="btn btn-secondary"
         disabled={state.phase === 'uploading'}
+        aria-label={`${current ? 'Replace' : 'Choose'} file for ${DOCUMENT_KIND_LABELS[kind]}`}
+        aria-describedby={describedBy}
         onClick={() => inputRef.current?.click()}
       >
         {current ? 'Replace file' : 'Choose file'}

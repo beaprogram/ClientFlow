@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   DOCUMENT_KIND_LABELS,
@@ -20,6 +20,7 @@ import { DocumentViewer } from '../../components/DocumentViewer';
 import { ProcessingBadge, StatusBadge } from '../../components/StatusBadge';
 import { Timeline } from '../../components/Timeline';
 import { api, ApiError, formatDate } from '../../lib/api';
+import { prefersReducedMotion, usePageTitle } from '../../lib/usePageTitle';
 
 const FIELDS_BY_KIND: Record<DocumentKind, ExtractedFieldName[]> = {
   id_document: ['name', 'document_date'],
@@ -47,6 +48,9 @@ export function ReviewWorkspace() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [viewerPage, setViewerPage] = useState<number | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [confirmingApprove, setConfirmingApprove] = useState(false);
+  const tabRefs = useRef<Partial<Record<DocumentKind, HTMLButtonElement | null>>>({});
 
   const detail = useQuery({
     queryKey: ['ops-app', id],
@@ -74,12 +78,28 @@ export function ReviewWorkspace() {
 
   const action = useMutation({
     mutationFn: ({ method, path, body }: { method: string; path: string; body?: unknown }) => api(method, path, body),
-    onMutate: () => setActionError(null),
-    onSuccess: invalidate,
+    onMutate: () => {
+      setActionError(null);
+      setNotice(null);
+    },
+    onSuccess: (_data, vars) => {
+      const done: [RegExp, string][] = [
+        [/\/approve$/, 'Application approved. It will be sent to the CRM in the background.'],
+        [/\/request-info$/, 'Request sent. The client will see it on their application.'],
+        [/\/notes$/, 'Note added.'],
+        [/\/resolve$/, 'Issue resolved.'],
+        [/\/reprocess$/, 'Processing restarted.'],
+        [/\/crm-delivery\/retry$/, 'Delivery queued again.'],
+        [/\/fields\//, 'Field saved. Checks re-ran.'],
+      ];
+      setNotice(done.find(([re]) => re.test(vars.path))?.[1] ?? null);
+      return invalidate();
+    },
     onError: (e) => setActionError(e instanceof ApiError ? e.message : 'The action failed. Please try again.'),
   });
 
   const app = detail.data;
+  usePageTitle(app ? `Review: ${app.form.legalName ?? app.clientName}` : 'Review');
   if (detail.isError) return <div className="container"><div className="alert alert-error" role="alert">This application could not be loaded.</div><Link to="/ops">Back to applications</Link></div>;
   if (!app) return <p className="page-loading">Loading application…</p>;
 
@@ -114,7 +134,7 @@ export function ReviewWorkspace() {
       if (page) setViewerPage(page);
       requestAnimationFrame(() => {
         const el = document.getElementById(id);
-        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
         el?.querySelector('input')?.focus({ preventScroll: true });
       });
     }
@@ -131,20 +151,36 @@ export function ReviewWorkspace() {
         <div className="review-actions">
           <StatusBadge status={app.status} />
           {reviewable && <RequestInfo onSubmit={(body) => action.mutateAsync({ method: 'POST', path: `/applications/${id}/request-info`, body })} />}
-          {reviewable && (
+          {reviewable && !confirmingApprove && (
             <button
               className="btn btn-primary"
               disabled={Boolean(approveBlockedReason) || action.isPending}
               aria-describedby={approveBlockedReason ? 'approve-reason' : undefined}
-              onClick={() => action.mutate({ method: 'POST', path: `/applications/${id}/approve` })}
+              onClick={() => setConfirmingApprove(true)}
             >
               Approve
             </button>
+          )}
+          {reviewable && confirmingApprove && (
+            <div className="confirm" role="group" aria-labelledby="confirm-approve">
+              <span id="confirm-approve">Approve and send to the CRM?</span>
+              <button className="btn btn-ghost btn-sm" onClick={() => setConfirmingApprove(false)}>Cancel</button>
+              <button
+                className="btn btn-primary btn-sm"
+                autoFocus
+                disabled={action.isPending}
+                onClick={() => { setConfirmingApprove(false); action.mutate({ method: 'POST', path: `/applications/${id}/approve` }); }}
+              >
+                Confirm approval
+              </button>
+            </div>
           )}
         </div>
       </div>
       {approveBlockedReason && <p id="approve-reason" className="hint align-right">{approveBlockedReason}</p>}
       {actionError && <div className="alert alert-error" role="alert">{actionError}</div>}
+      {/* Persistent live region so screen readers announce each new notice. */}
+      <div role="status" aria-live="polite">{notice && <div className="alert alert-success">{notice}</div>}</div>
       {app.status === 'awaiting_client' && app.infoRequest && (
         <div className="alert alert-info" role="status"><strong>Waiting for the client.</strong> Requested: {app.infoRequest.message}</div>
       )}
@@ -192,19 +228,31 @@ export function ReviewWorkspace() {
               return (
                 <button
                   key={k}
+                  ref={(el) => { tabRefs.current[k] = el; }}
                   role="tab"
                   id={`tab-${k}`}
                   aria-selected={selectedKind === k}
                   aria-controls={`panel-${k}`}
+                  tabIndex={selectedKind === k ? 0 : -1}
                   className="tab"
                   onClick={() => selectKind(k)}
+                  onKeyDown={(e: KeyboardEvent) => {
+                    const i = DOCUMENT_KINDS.indexOf(k);
+                    const next = e.key === 'ArrowRight' ? DOCUMENT_KINDS[(i + 1) % DOCUMENT_KINDS.length]
+                      : e.key === 'ArrowLeft' ? DOCUMENT_KINDS[(i - 1 + DOCUMENT_KINDS.length) % DOCUMENT_KINDS.length]
+                      : e.key === 'Home' ? DOCUMENT_KINDS[0] : e.key === 'End' ? DOCUMENT_KINDS[DOCUMENT_KINDS.length - 1] : undefined;
+                    if (!next) return;
+                    e.preventDefault();
+                    selectKind(next);
+                    tabRefs.current[next]?.focus();
+                  }}
                 >
                   {DOCUMENT_KIND_LABELS[k]} {d && <ProcessingBadge status={d.processingStatus} />}
                 </button>
               );
             })}
           </div>
-          <div role="tabpanel" id={`panel-${selectedKind}`} aria-labelledby={`tab-${selectedKind}`}>
+          <div role="tabpanel" id={`panel-${selectedKind}`} aria-labelledby={`tab-${selectedKind}`} tabIndex={0}>
             {doc ? (
               <>
                 <DocMeta doc={doc} canRetry={app.status !== 'approved'} onRetry={() => action.mutate({ method: 'POST', path: `/documents/${doc.id}/reprocess` })} />
@@ -419,6 +467,7 @@ function RequestInfo({ onSubmit }: { onSubmit: (body: { message: string; documen
   return (
     <form
       className="request-info card"
+      onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}
       onSubmit={async (e) => { e.preventDefault(); await onSubmit({ message, documentKinds: kinds }); setOpen(false); }}
     >
       <label htmlFor="ri-msg">What does the client need to provide?</label>

@@ -11,6 +11,14 @@ export const SEED_USERS = [
   { email: 'ops@clientflow.test', name: 'Olivia Ortiz', role: 'ops' as const },
   { email: 'maya@clientflow.test', name: 'Maya Chen', role: 'client' as const },
   { email: 'sam@clientflow.test', name: 'Sam Rivera', role: 'client' as const },
+  // Additional fictional clients used by the demo seed and by isolated E2E specs.
+  { email: 'priya@clientflow.test', name: 'Priya Patel', role: 'client' as const },
+  { email: 'jordan@clientflow.test', name: 'Jordan Lee', role: 'client' as const },
+  { email: 'elena@clientflow.test', name: 'Elena Rossi', role: 'client' as const },
+  { email: 'tomas@clientflow.test', name: 'Tomás Okafor', role: 'client' as const },
+  { email: 'aisha@clientflow.test', name: 'Aisha Bello', role: 'client' as const },
+  { email: 'lucas@clientflow.test', name: 'Lucas Martin', role: 'client' as const },
+  { email: 'noah@clientflow.test', name: 'Noah Kim', role: 'client' as const },
 ];
 
 export async function seedUsers(db: DB): Promise<void> {

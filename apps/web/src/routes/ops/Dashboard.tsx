@@ -9,19 +9,22 @@ import {
   type OpsListItemDTO,
 } from '@clientflow/shared';
 import { CrmBadge } from '../../components/CrmBadge';
-import { OpsHealth } from '../../components/OpsHealth';
+import { OpsHealth, useOpsMetrics } from '../../components/OpsHealth';
 import { StatusBadge } from '../../components/StatusBadge';
 import { api, formatDate } from '../../lib/api';
+import { usePageTitle } from '../../lib/usePageTitle';
 
 const FILTERS = APPLICATION_STATUSES.filter((s) => s !== 'draft');
 
 export function Dashboard() {
+  usePageTitle('Applications');
   const [params, setParams] = useSearchParams();
   const status = params.get('status') ?? '';
   const crm = params.get('crm') ?? '';
   const q = params.get('q') ?? '';
   const page = Number(params.get('page') ?? '1');
   const [search, setSearch] = useState(q);
+  const counts = useOpsMetrics().data?.applications;
 
   // Debounce search input into the URL.
   useEffect(() => {
@@ -68,7 +71,11 @@ export function Dashboard() {
           <label htmlFor="status">Status</label>
           <select id="status" value={status} onChange={(e) => update({ status: e.target.value, page: '' })}>
             <option value="">All submitted</option>
-            {FILTERS.map((s) => <option key={s} value={s}>{APPLICATION_STATUS_LABELS[s]}</option>)}
+            {FILTERS.map((s) => (
+              <option key={s} value={s}>
+                {APPLICATION_STATUS_LABELS[s]}{counts ? ` (${counts[s] ?? 0})` : ''}
+              </option>
+            ))}
           </select>
         </div>
         <div className="field">

@@ -60,12 +60,12 @@ configs:
         --queue-url http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/doc-processing-dlq \
         --attribute-names QueueArn --query 'Attributes.QueueArn' --output text)
       awslocal sqs create-queue --queue-name doc-processing --attributes "{
-        \"VisibilityTimeout\": \"60\",
+        \"VisibilityTimeout\": \"15\",
         \"ReceiveMessageWaitTimeSeconds\": \"20\",
         \"RedrivePolicy\": \"{\\\"deadLetterTargetArn\\\":\\\"$${DLQ_ARN}\\\",\\\"maxReceiveCount\\\":\\\"3\\\"}\"
       }"
       # Separate queue for Playwright runs so a running dev worker can't consume e2e jobs.
-      awslocal sqs create-queue --queue-name doc-processing-e2e --attributes '{"VisibilityTimeout": "60"}'
+      awslocal sqs create-queue --queue-name doc-processing-e2e --attributes '{"VisibilityTimeout": "5"}'
       echo "ClientFlow LocalStack resources ready"
 
 volumes:

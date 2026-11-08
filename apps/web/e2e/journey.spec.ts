@@ -35,9 +35,9 @@ test('client submits, ops reviews a mismatch, corrects a field and approves', as
   await page.getByLabel('Postal code').fill('97403');
   await page.getByLabel('Country').fill('United States');
 
-  await page.getByLabel('Identification document').setInputFiles(sample('maya_id.pdf'));
+  await page.getByLabel('Identification document', { exact: true }).setInputFiles(sample('maya_id.pdf'));
   await expect(page.getByText('✓ maya_id.pdf')).toBeVisible();
-  await page.getByLabel('Proof of address').setInputFiles(sample('maya_poa_mismatch.pdf'));
+  await page.getByLabel('Proof of address', { exact: true }).setInputFiles(sample('maya_poa_mismatch.pdf'));
   await expect(page.getByText('✓ maya_poa_mismatch.pdf')).toBeVisible();
 
   await page.getByRole('button', { name: 'Submit application' }).click();
@@ -77,8 +77,10 @@ test('client submits, ops reviews a mismatch, corrects a field and approves', as
   await expect(page.locator('.timeline').getByText(/client confirmed current address/)).toBeVisible();
 
   await page.getByRole('button', { name: 'Approve' }).click();
+  await page.getByRole('button', { name: 'Confirm approval' }).click();
   await expect(page.locator('.review-actions').getByText('Approved')).toBeVisible();
-  await expect(page.getByText('Application approved')).toBeVisible();
+  await expect(page.getByText('Application approved. It will be sent to the CRM in the background.')).toBeVisible();
+  await expect(page.locator('.timeline').getByText('Application approved', { exact: true })).toBeVisible();
   // The worker delivers the approved record to the mock CRM in the background.
   const crm = page.getByRole('region', { name: 'CRM delivery' });
   await expect(crm.getByText('Delivered', { exact: true })).toBeVisible({ timeout: 15_000 });
@@ -88,6 +90,31 @@ test('client submits, ops reviews a mismatch, corrects a field and approves', as
   // --- Client sees the outcome ---
   await signIn(page, 'maya@clientflow.test');
   await expect(page.getByText('Your application has been approved.')).toBeVisible();
+});
+
+test('the form autosaves, and review tabs work from the keyboard', async ({ page }) => {
+  await signIn(page, 'jordan@clientflow.test');
+  await page.getByLabel('City').fill('Eugene');
+  await expect(page.getByText('All changes saved.')).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel('City')).toHaveValue('Eugene');
+
+  // Upload is a single tab stop: the visible button, not the hidden file input.
+  await page.getByLabel('Country').focus();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Choose file for Identification document' })).toBeFocused();
+  await signOut(page);
+
+  await signIn(page, 'ops@clientflow.test');
+  await page.getByRole('link', { name: 'Maya Chen' }).click();
+  const idTab = page.getByRole('tab', { name: /Identification document/ });
+  await idTab.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: /Proof of address/ })).toBeFocused();
+  await expect(page.getByRole('tab', { name: /Proof of address/ })).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('Home');
+  await expect(idTab).toBeFocused();
+  await expect(page).toHaveTitle(/Review: Maya Chen · ClientFlow/);
 });
 
 test('another client cannot open the ops dashboard @mobile', async ({ page }) => {

@@ -20,6 +20,7 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
     "@playwright/test": "^1.49.1",
     "@types/react": "^18.3.17",
     "@types/react-dom": "^18.3.5",
