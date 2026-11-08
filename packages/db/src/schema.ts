@@ -181,3 +181,40 @@ export const events = pgTable(
   },
   (t) => [index('events_application_idx').on(t.applicationId, t.seq)],
 );
+
+/**
+ * Outbox of approved records to deliver to the CRM. Written in the approval
+ * transaction, so an approval can never exist without a delivery to track.
+ * `in_progress` rows carry a lease (locked_until) so a crashed worker's row is reclaimed.
+ */
+export const crmDeliveryStatusEnum = pgEnum('crm_delivery_status', [
+  'pending',
+  'in_progress',
+  'retrying',
+  'delivered',
+  'needs_attention',
+]);
+
+export const crmDeliveries = pgTable(
+  'crm_deliveries',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    applicationId: uuid('application_id').notNull().unique().references(() => applications.id, { onDelete: 'cascade' }),
+    status: crmDeliveryStatusEnum('status').notNull().default('pending'),
+    /** Sent as the CRM Idempotency-Key on every attempt, so retries never create duplicates. */
+    idempotencyKey: text('idempotency_key').notNull(),
+    /** Snapshot of the approved record at approval time. */
+    payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
+    attempts: integer('attempts').notNull().default(0),
+    /** Attempts since the last manual retry; drives backoff and the automatic retry limit. */
+    cycleAttempts: integer('cycle_attempts').notNull().default(0),
+    nextAttemptAt: timestamp('next_attempt_at', { withTimezone: true }).notNull().defaultNow(),
+    lockedUntil: timestamp('locked_until', { withTimezone: true }),
+    lastError: text('last_error'),
+    lastStatusCode: integer('last_status_code'),
+    crmClientId: text('crm_client_id'),
+    deliveredAt: timestamp('delivered_at', { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [index('crm_deliveries_due_idx').on(t.status, t.nextAttemptAt)],
+);

@@ -199,3 +199,19 @@ legend { font-weight: 600; font-size: 0.925rem; margin-bottom: 0.25rem; }
 .field-row-blocking { border-color: #fda29b; background: #fffbfa; }
 .field-row-warning { border-color: #f5c56b; background: #fffcf3; }
 .field-row:target, .field-row.is-focused { box-shadow: 0 0 0 3px var(--focus); }
+
+/* Phase 4: CRM delivery & health */
+.badge-crm-pending, .badge-crm-in_progress, .badge-crm-retrying { background: var(--info-bg); color: var(--info); }
+.badge-crm-delivered { background: var(--ok-bg); color: var(--ok); }
+.badge-crm-needs_attention { background: var(--danger-bg); color: var(--danger); }
+.crm-panel p { margin: 0.25rem 0 0.75rem; }
+.crm-panel-alert { border-color: #fda29b; }
+.timeline-crm_delivered::before { background: var(--ok); }
+.timeline-crm_delivery_failed::before { background: var(--danger); }
+.health { margin-bottom: 1rem; }
+.health-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; margin: 0; }
+.health-stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem 1rem; }
+.health-stat dt { font-size: 0.8rem; color: var(--text-muted); }
+.health-stat dd { margin: 0.2rem 0 0; display: grid; }
+.health-value { font-size: 1.35rem; font-weight: 700; }
+.health-alert { border-color: #fda29b; background: var(--danger-bg); }

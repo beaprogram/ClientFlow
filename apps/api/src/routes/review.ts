@@ -1,6 +1,6 @@
 import { and, eq } from '@clientflow/db/orm';
 import type { FastifyPluginAsync } from 'fastify';
-import { applications, checkOptionsFromEnv, extractedFields, recordEvent, reviewIssues, runChecks } from '@clientflow/db';
+import { applications, checkOptionsFromEnv, extractedFields, queueCrmDelivery, recordEvent, reviewIssues, runChecks } from '@clientflow/db';
 import {
   EXTRACTED_FIELD_NAMES,
   fieldCorrectionSchema,
@@ -154,6 +154,8 @@ export const reviewRoutes =
           type: 'application_approved',
           payload: { documentIds: docs.map((d) => d.id) },
         });
+        // Outbox: the CRM delivery is recorded atomically with the approval and sent by the worker.
+        await queueCrmDelivery(tx, application.id, user.id);
       });
       const [fresh] = await db.select().from(applications).where(eq(applications.id, application.id));
       return buildApplicationDetailDTO(db, fresh!);

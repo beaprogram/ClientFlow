@@ -1,7 +1,15 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { APPLICATION_STATUS_LABELS, APPLICATION_STATUSES, type OpsListItemDTO } from '@clientflow/shared';
+import {
+  APPLICATION_STATUS_LABELS,
+  APPLICATION_STATUSES,
+  CRM_DELIVERY_STATUS_LABELS,
+  CRM_DELIVERY_STATUSES,
+  type OpsListItemDTO,
+} from '@clientflow/shared';
+import { CrmBadge } from '../../components/CrmBadge';
+import { OpsHealth } from '../../components/OpsHealth';
 import { StatusBadge } from '../../components/StatusBadge';
 import { api, formatDate } from '../../lib/api';
 
@@ -10,6 +18,7 @@ const FILTERS = APPLICATION_STATUSES.filter((s) => s !== 'draft');
 export function Dashboard() {
   const [params, setParams] = useSearchParams();
   const status = params.get('status') ?? '';
+  const crm = params.get('crm') ?? '';
   const q = params.get('q') ?? '';
   const page = Number(params.get('page') ?? '1');
   const [search, setSearch] = useState(q);
@@ -31,9 +40,9 @@ export function Dashboard() {
     setParams(p, { replace: true });
   }
 
-  const qs = new URLSearchParams({ ...(status && { status }), ...(q && { q }), page: String(page), pageSize: '25' });
+  const qs = new URLSearchParams({ ...(status && { status }), ...(crm && { crm }), ...(q && { q }), page: String(page), pageSize: '25' });
   const { data, isLoading, isError, isFetching } = useQuery({
-    queryKey: ['ops-list', status, q, page],
+    queryKey: ['ops-list', status, crm, q, page],
     queryFn: () => api<{ items: OpsListItemDTO[]; total: number; page: number; pageSize: number }>('GET', `/ops/applications?${qs}`),
     placeholderData: keepPreviousData,
     refetchInterval: 5000,
@@ -48,6 +57,8 @@ export function Dashboard() {
         <span className="muted" aria-live="polite">{isFetching ? 'Refreshing…' : data ? `${data.total} total` : ''}</span>
       </div>
 
+      <OpsHealth />
+
       <div className="toolbar" role="search">
         <div className="field">
           <label htmlFor="search">Search</label>
@@ -60,6 +71,13 @@ export function Dashboard() {
             {FILTERS.map((s) => <option key={s} value={s}>{APPLICATION_STATUS_LABELS[s]}</option>)}
           </select>
         </div>
+        <div className="field">
+          <label htmlFor="crm">CRM delivery</label>
+          <select id="crm" value={crm} onChange={(e) => update({ crm: e.target.value, page: '' })}>
+            <option value="">Any</option>
+            {CRM_DELIVERY_STATUSES.map((s) => <option key={s} value={s}>{CRM_DELIVERY_STATUS_LABELS[s]}</option>)}
+          </select>
+        </div>
       </div>
 
       {isError && <div className="alert alert-error" role="alert">Applications could not be loaded.</div>}
@@ -70,11 +88,11 @@ export function Dashboard() {
           <table className="table">
             <caption className="visually-hidden">Onboarding applications</caption>
             <thead>
-              <tr><th scope="col">Client</th><th scope="col">Submitted</th><th scope="col">Status</th><th scope="col">Attention</th></tr>
+              <tr><th scope="col">Client</th><th scope="col">Submitted</th><th scope="col">Status</th><th scope="col">Attention</th><th scope="col">CRM</th></tr>
             </thead>
             <tbody>
               {data?.items.length === 0 && (
-                <tr><td colSpan={4} className="empty">No applications match these filters.</td></tr>
+                <tr><td colSpan={5} className="empty">No applications match these filters.</td></tr>
               )}
               {data?.items.map((a) => (
                 <tr key={a.id}>
@@ -89,6 +107,7 @@ export function Dashboard() {
                     {a.failedDocuments > 0 && <span className="badge badge-proc-failed">{a.failedDocuments} processing failed</span>}
                     {a.openIssues === 0 && a.failedDocuments === 0 && <span className="muted">—</span>}
                   </td>
+                  <td>{a.crmStatus ? <CrmBadge status={a.crmStatus} /> : <span className="muted">—</span>}</td>
                 </tr>
               ))}
             </tbody>

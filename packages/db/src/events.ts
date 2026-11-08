@@ -19,6 +19,11 @@ export type EventType =
   | 'info_requested'
   | 'issue_resolved'
   | 'checks_completed'
+  | 'crm_delivery_queued'
+  | 'crm_delivery_attempt'
+  | 'crm_delivered'
+  | 'crm_delivery_failed'
+  | 'crm_delivery_retry_requested'
   | 'application_approved';
 
 /**

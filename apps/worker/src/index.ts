@@ -11,6 +11,7 @@ import { createDb, loadEnv } from '@clientflow/db';
 import { createClaudeExtractor } from './extractors/claude.js';
 import { createStubExtractor } from './extractors/stub.js';
 import type { Extractor } from './extractors/types.js';
+import { deliverDue, type DeliveryDeps } from './delivery.js';
 import { processJob, type ProcessDeps } from './process.js';
 
 loadEnv();
@@ -73,7 +74,38 @@ const deps: ProcessDeps = {
   },
 };
 
+const num = (k: string, d: number) => {
+  const v = Number(process.env[k]);
+  return Number.isFinite(v) && v > 0 ? v : d;
+};
+const deliveryDeps: DeliveryDeps = {
+  db,
+  crm: {
+    baseUrl: process.env.CRM_BASE_URL ?? 'http://127.0.0.1:4500',
+    apiKey: process.env.CRM_API_KEY ?? 'dev-crm-key',
+    timeoutMs: num('CRM_TIMEOUT_MS', 5000),
+  },
+  maxAttempts: num('CRM_MAX_ATTEMPTS', 6),
+  retryBaseMs: num('CRM_RETRY_BASE_MS', 2000),
+  leaseMs: num('CRM_TIMEOUT_MS', 5000) + 30_000,
+  log,
+};
+
 let running = true;
+
+/** Polls the CRM outbox. Runs alongside the SQS loop in the same process. */
+async function deliveryLoop() {
+  log.info({ crm: deliveryDeps.crm.baseUrl }, 'CRM delivery loop started');
+  while (running) {
+    try {
+      const n = await deliverDue(deliveryDeps);
+      if (n > 0) continue; // more may be due; go again right away
+    } catch (err) {
+      log.error({ err }, 'CRM delivery loop error');
+    }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+}
 
 async function handle(m: Message) {
   const receiveCount = Number(m.Attributes?.ApproximateReceiveCount ?? '1');
@@ -134,8 +166,6 @@ async function loop() {
       await new Promise((res) => setTimeout(res, 2000));
     }
   }
-  await close();
-  log.info('Worker stopped');
 }
 
 const stop = () => {
@@ -145,4 +175,6 @@ const stop = () => {
 process.on('SIGINT', stop);
 process.on('SIGTERM', stop);
 
-await loop();
+await Promise.all([loop(), deliveryLoop()]);
+await close();
+log.info('Worker stopped');

@@ -6,6 +6,7 @@ import { resolveSessionUser, SESSION_COOKIE } from './auth/session.js';
 import { HttpError } from './errors.js';
 import { applicationRoutes } from './routes/applications.js';
 import { authRoutes } from './routes/auth.js';
+import { crmRoutes } from './routes/crm.js';
 import { documentRoutes } from './routes/documents.js';
 import { opsRoutes } from './routes/ops.js';
 import { reviewRoutes } from './routes/review.js';
@@ -52,5 +53,6 @@ export async function buildServer(deps: Deps, opts: FastifyServerOptions = {}) {
   await app.register(documentRoutes(deps), { prefix: '/api' });
   await app.register(opsRoutes(deps), { prefix: '/api' });
   await app.register(reviewRoutes(deps), { prefix: '/api' });
+  await app.register(crmRoutes(deps), { prefix: '/api' });
   return app;
 }

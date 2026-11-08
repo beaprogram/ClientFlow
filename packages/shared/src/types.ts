@@ -1,5 +1,6 @@
 import type {
   ApplicationStatus,
+  CrmDeliveryStatus,
   DocumentKind,
   ExtractedFieldName,
   ProcessingStatus,
@@ -81,9 +82,35 @@ export interface ApplicationDTO {
   documents: DocumentDTO[];
 }
 
+export interface CrmDeliveryDTO {
+  status: CrmDeliveryStatus;
+  attempts: number;
+  nextAttemptAt: string | null;
+  lastError: string | null;
+  lastStatusCode: number | null;
+  crmClientId: string | null;
+  deliveredAt: string | null;
+}
+
 export interface ApplicationDetailDTO extends ApplicationDTO {
   extractedFields: ExtractedFieldDTO[];
   issues: ReviewIssueDTO[];
+  crmDelivery: CrmDeliveryDTO | null;
+}
+
+export interface OpsMetricsDTO {
+  windowHours: number;
+  applications: Record<string, number>;
+  processing: { completed: number; failedAttempts: number; p50Ms: number | null; p95Ms: number | null; queuedJobs: number };
+  crm: {
+    byStatus: Record<string, number>;
+    attempts: number;
+    successfulAttempts: number;
+    replayedResponses: number;
+    p50Ms: number | null;
+    p95Ms: number | null;
+    meanAttemptsToDeliver: number | null;
+  };
 }
 
 export interface OpsListItemDTO {
@@ -94,4 +121,5 @@ export interface OpsListItemDTO {
   submittedAt: string | null;
   openIssues: number;
   failedDocuments: number;
+  crmStatus: CrmDeliveryStatus | null;
 }

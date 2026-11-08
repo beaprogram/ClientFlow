@@ -1,6 +1,6 @@
 import { and, asc, count, desc, eq, ilike, isNull, ne, or, sql } from '@clientflow/db/orm';
 import type { FastifyPluginAsync } from 'fastify';
-import { applications, documents, events, reviewIssues, users } from '@clientflow/db';
+import { applications, crmDeliveries, documents, events, reviewIssues, users } from '@clientflow/db';
 import { opsListQuerySchema, type EventDTO, type OpsListItemDTO } from '@clientflow/shared';
 import { loadAccessibleApplication, requireOps } from '../auth/guards.js';
 import { buildApplicationDetailDTO } from '../dto.js';
@@ -29,6 +29,7 @@ export const opsRoutes =
       const term = q.q ? `%${q.q.replace(/[%_\\]/g, '\\$&')}%` : null;
       const where = and(
         q.status ? eq(applications.status, q.status) : ne(applications.status, 'draft'),
+        q.crm ? eq(crmDeliveries.status, q.crm) : undefined,
         term ? or(ilike(applications.legalName, term), ilike(applications.email, term), ilike(users.name, term)) : undefined,
       );
 
@@ -42,9 +43,11 @@ export const opsRoutes =
             submittedAt: applications.submittedAt,
             openIssues,
             failedDocuments,
+            crmStatus: crmDeliveries.status,
           })
           .from(applications)
           .innerJoin(users, eq(users.id, applications.clientUserId))
+          .leftJoin(crmDeliveries, eq(crmDeliveries.applicationId, applications.id))
           .where(where)
           .orderBy(sql`${applications.submittedAt} desc nulls last`, desc(applications.createdAt))
           .limit(q.pageSize)
@@ -53,6 +56,7 @@ export const opsRoutes =
           .select({ total: count() })
           .from(applications)
           .innerJoin(users, eq(users.id, applications.clientUserId))
+          .leftJoin(crmDeliveries, eq(crmDeliveries.applicationId, applications.id))
           .where(where),
       ]);
 

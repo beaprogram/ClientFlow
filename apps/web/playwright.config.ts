@@ -11,6 +11,8 @@ const env = {
   WEB_PORT: '5174',
   // Deterministic and free: never call a real model from E2E, even if a key is in .env.
   WORKER_EXTRACTOR: 'stub',
+  MOCK_CRM_PORT: '4600',
+  CRM_BASE_URL: 'http://127.0.0.1:4600',
 };
 const root = '../..';
 
@@ -27,6 +29,7 @@ export default defineConfig({
   ],
   webServer: [
     { command: 'npm run start -w @clientflow/api', cwd: root, env, url: 'http://127.0.0.1:4100/api/health', reuseExistingServer: false },
+    { command: 'npm run start -w @clientflow/mock-crm', cwd: root, env, url: 'http://127.0.0.1:4600/health', reuseExistingServer: false },
     { command: 'npm run start -w @clientflow/worker', cwd: root, env, wait: { stdout: /Worker started/ }, reuseExistingServer: false },
     { command: 'npx vite', env, url: 'http://localhost:5174', reuseExistingServer: false },
   ],

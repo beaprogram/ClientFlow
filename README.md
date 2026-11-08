@@ -2,7 +2,7 @@
 
 AI-assisted client onboarding and document review. Clients submit a form and two documents. A background worker extracts information from the documents, and an operations specialist reviews, corrects and approves the application.
 
-> **Status: Phases 1–3 complete.** The manual workflow, background processing (S3 + SQS via LocalStack), Claude-based extraction and automated review checks are implemented. Phase 4 (mock CRM delivery) is next. All data and sample documents are fictional.
+> **Status: Phases 1–4 complete.** The manual workflow, background processing (S3 + SQS via LocalStack), Claude-based extraction, automated review checks and reliable delivery to a mock CRM are implemented. Phase 5 (polish, testers, measured performance, demo) is next. All data and sample documents are fictional.
 
 ## Quick start
 
@@ -14,7 +14,7 @@ docker compose up -d --wait     # Postgres 16 (port 5433) + LocalStack S3/SQS (p
 npm install
 npm run db:migrate && npm run db:seed
 npm run samples                 # writes synthetic PDFs to samples/
-npm run dev                     # API :4000, worker, web :5173
+npm run dev                     # API :4000, worker, mock CRM :4500, web :5173
 ```
 
 Open http://localhost:5173. Every demo account uses the password `demo-password`:
@@ -67,8 +67,44 @@ packages/shared   Zod schemas, statuses and DTO types (used by browser and serve
 packages/db       Drizzle schema, migrations, seed, history writer; re-exports drizzle-orm as @clientflow/db/orm
 apps/api          Fastify REST API: auth, applications, uploads, ops dashboard, review actions
 apps/worker       SQS long-poll loop + processJob() + extractors
+apps/worker       also runs the CRM outbox delivery loop (delivery.ts)
+apps/mock-crm     Simulated external CRM: idempotent client creation, injectable faults
 apps/web          React + Vite: client form/status, ops dashboard, review workspace
 ```
+
+### CRM delivery (Phase 4)
+
+```
+approve ──(same transaction)──▶ crm_deliveries (outbox) ──▶ worker delivery loop ──HTTP──▶ mock CRM
+                                   pending → in_progress → delivered
+                                                         ↘ retrying (backoff) ↗
+                                                         ↘ needs_attention ──(ops: Retry delivery)──▶ pending
+```
+
+- **Outbox.** Approval inserts the `crm_deliveries` row, with a snapshot of the approved record, in the approval transaction. Approval never depends on the CRM being up, and an approval can't exist without a tracked delivery.
+- **Idempotency.** Every attempt sends `Idempotency-Key: clientflow-application-<id>`. The mock CRM stores keys and replays the original response, so a retry after the hardest case doesn't create a duplicate: the CRM committed the record but the response timed out.
+- **Claiming.** Several workers can run at once. Deliveries are claimed with `FOR UPDATE SKIP LOCKED` and a lease (`locked_until`), and a worker whose lease expired can't record a result.
+- **Retries.**
+  - 408, 425, 429, 5xx, timeouts and network errors retry with exponential backoff and ±20% jitter: 2s, 4s, 8s… capped at 5 minutes, honoring `Retry-After`.
+  - Other 4xx responses, or `CRM_MAX_ATTEMPTS` (6) failed attempts, set the delivery to **needs attention**.
+  - Ops can **Retry delivery**, which resets the automatic retry count.
+- **Visibility.**
+  - Every attempt is a history event: outcome, HTTP status, duration, and whether the response was a replay.
+  - The dashboard has a CRM column and filter.
+  - The review workspace shows a delivery panel.
+  - The worker writes structured logs: `deliveryId`, `applicationId`, `attempt`, `outcome`, `durationMs`.
+- **Metrics.** `GET /api/ops/metrics?hours=24` (ops only) reports applications by status, processing p50/p95 and failed attempts, queue depth, CRM deliveries by status, attempts, replays, attempt latency and mean attempts per delivery. The dashboard's "Last 24 hours" panel shows them.
+
+**Mock CRM** (`apps/mock-crm`) is a separate service with its own `mock_crm` schema, bearer-token auth and `POST /v1/clients`. Faults can be queued while it runs:
+
+```bash
+npm run crm:fault -- error_503 error_503      # two temporary failures, then automatic recovery
+npm run crm:fault -- timeout_after_commit     # record saved, response lost; the retry replays it
+npm run crm:fault -- reject_422               # permanent rejection → "Needs attention" → Retry delivery
+npm run crm:fault -- stats                    # requests / created / replayed counts
+```
+
+`MOCK_CRM_FAILURE_RATE` and `MOCK_CRM_TIMEOUT_RATE` (0–1) add random faults for soak testing.
 
 ### Extraction and review checks (Phase 3)
 
@@ -135,11 +171,13 @@ In the review workspace:
 | `POST /api/review/issues/:id/resolve` | ops | Resolve an issue (optional note) |
 | `POST /api/applications/:id/notes`, `/request-info`, `/approve` | ops | Review actions |
 | `POST /api/documents/:id/reprocess` | ops | Retry a failed document |
+| `POST /api/applications/:id/crm-delivery/retry` | ops | Re-send a delivery that needs attention |
+| `GET /api/ops/metrics?hours=` | ops | Processing and delivery health |
 
 ## Testing
 
 ```bash
-npm test          # Vitest: 57 unit + integration tests against the real Postgres test DB
+npm test          # Vitest: 73 unit + integration tests against the real Postgres test DB
 npm run test:e2e  # Playwright: full stack (API + worker + web) with LocalStack, isolated DB/queue/ports
 npm run typecheck
 ```
@@ -155,6 +193,17 @@ Integration tests use in-memory S3 and SQS fakes and drive the real worker `proc
 - the checks lifecycle: raised, blocks approval, auto-resolved by a correction, not reopened once accepted, configurable recency
 - name and address matching rules
 - Claude extractor request shape and error classification, using a mocked SDK client
+- CRM delivery against a real mock CRM over HTTP:
+  - success
+  - 503/429/500 then recovery
+  - timeout after commit (replayed, no duplicate)
+  - 422 → needs attention → manual retry
+  - retry exhaustion
+  - concurrent workers (one attempt)
+  - expired-lease reclaim, where the late result is discarded
+  - backoff
+  - metrics
+- mock CRM idempotency: replay, conflicting reuse, 5 concurrent same-key requests → 1 record
 
 E2E runs on ports 4100/5174 against `clientflow_test` and the `doc-processing-e2e` queue, so it never touches dev data.
 
@@ -166,4 +215,7 @@ E2E runs on ports 4100/5174 against `clientflow_test` and the `doc-processing-e2
 - **LocalStack doesn't enforce S3 authentication**, so unsigned URLs also work locally. On real AWS, keep Block Public Access enabled on the bucket.
 - **Colima / external drives.** Compose inlines the init scripts with `configs.content` (kept in sync with `infra/`), because bind mounts from outside the Docker VM's shared folders appear as empty directories.
 - **Not deployed yet.** A deployment target is still to be chosen.
-- Phase 4 (mock CRM delivery) and Phase 5 (polish and measured performance) are not started.
+- **CRM delivery is outbox polling** (every second when idle). That's simple and transactional, but adds up to about a second of delivery latency. SQS or `LISTEN/NOTIFY` could replace polling at higher volume.
+- The delivered record is the snapshot taken at approval. Later edits aren't synced, because there's no update flow to the CRM.
+- Metrics come from SQL over the events table. That's fine at demo scale; a real deployment would export them to a metrics system.
+- Phase 5 (tester sessions, accessibility audit, measured performance, demo video) is not started.

@@ -1,0 +1,17 @@
+{
+  "name": "@clientflow/mock-crm",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Simulated external CRM: idempotent client creation with injectable failures.",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts"
+  },
+  "dependencies": {
+    "@clientflow/db": "*",
+    "fastify": "^5.2.0",
+    "postgres": "^3.4.5",
+    "zod": "^3.25.76"
+  }
+}

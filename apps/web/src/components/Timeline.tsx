@@ -38,6 +38,14 @@ function describe(e: EventDTO): { title: string; detail?: string } {
     case 'info_requested': return { title: 'Information requested from client', detail: s(p.message) };
     case 'issue_resolved': return { title: 'Issue resolved', detail: [s(p.message), p.note ? `Note: ${p.note}` : ''].filter(Boolean).join(' · ') };
     case 'application_approved': return { title: 'Application approved' };
+    case 'crm_delivery_queued': return { title: 'Queued for CRM delivery' };
+    case 'crm_delivery_attempt': {
+      const label = p.outcome === 'delivered' ? (p.replayed ? 'succeeded (CRM replayed the earlier result)' : 'succeeded') : p.outcome === 'retryable' ? 'failed, will retry' : 'failed';
+      return { title: `CRM delivery attempt ${p.attempt} ${label}`, detail: [p.statusCode ? `HTTP ${p.statusCode}` : null, p.error ? s(p.error) : null, `${p.durationMs} ms`].filter(Boolean).join(' · ') };
+    }
+    case 'crm_delivered': return { title: 'Delivered to CRM', detail: `Client ${s(p.crmClientId)}` };
+    case 'crm_delivery_failed': return { title: 'CRM delivery needs attention', detail: `${p.reason === 'retries_exhausted' ? 'Retries exhausted' : 'Rejected by CRM'}: ${s(p.error)}` };
+    case 'crm_delivery_retry_requested': return { title: 'CRM delivery retry requested' };
     case 'checks_completed': {
       const opened = (p.opened as { message: string }[] | undefined) ?? [];
       const resolved = (p.autoResolved as { message: string }[] | undefined) ?? [];

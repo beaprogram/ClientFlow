@@ -1,6 +1,7 @@
 import { and, asc, eq, inArray, isNull } from '@clientflow/db/orm';
 import {
   applications,
+  crmDeliveries,
   documents,
   extractedFields,
   reviewIssues,
@@ -97,6 +98,7 @@ export async function buildApplicationDetailDTO(db: DB, app: AppRow): Promise<Ap
         confidence: f.confidence,
       }),
     ),
+    crmDelivery: await crmDeliveryDTO(db, app.id),
     issues: issues.map(
       (i): ReviewIssueDTO => ({
         id: i.id,
@@ -110,5 +112,19 @@ export async function buildApplicationDetailDTO(db: DB, app: AppRow): Promise<Ap
         resolvedByReviewer: Boolean(i.resolvedBy),
       }),
     ),
+  };
+}
+
+async function crmDeliveryDTO(db: DB, applicationId: string) {
+  const [d] = await db.select().from(crmDeliveries).where(eq(crmDeliveries.applicationId, applicationId));
+  if (!d) return null;
+  return {
+    status: d.status,
+    attempts: d.attempts,
+    nextAttemptAt: d.status === 'retrying' || d.status === 'pending' ? d.nextAttemptAt.toISOString() : null,
+    lastError: d.lastError,
+    lastStatusCode: d.lastStatusCode,
+    crmClientId: d.crmClientId,
+    deliveredAt: d.deliveredAt?.toISOString() ?? null,
   };
 }

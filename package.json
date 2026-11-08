@@ -7,16 +7,17 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "concurrently -n api,worker,web -c blue,magenta,green \"npm:dev -w @clientflow/api\" \"npm:dev -w @clientflow/worker\" \"npm:dev -w @clientflow/web\"",
+    "dev": "concurrently -n api,worker,crm,web -c blue,magenta,yellow,green \"npm:dev -w @clientflow/api\" \"npm:dev -w @clientflow/worker\" \"npm:dev -w @clientflow/mock-crm\" \"npm:dev -w @clientflow/web\"",
     "db:generate": "npm run generate -w @clientflow/db",
     "db:migrate": "npm run migrate -w @clientflow/db",
     "db:seed": "npm run seed -w @clientflow/db",
     "samples": "tsx scripts/make-samples.ts",
-    "typecheck": "tsc -b packages/shared packages/db apps/api apps/worker && npm run typecheck -w @clientflow/web",
+    "typecheck": "tsc --noEmit -p packages/shared && tsc --noEmit -p packages/db && tsc --noEmit -p apps/api && tsc --noEmit -p apps/worker && tsc --noEmit -p apps/mock-crm && npm run typecheck -w @clientflow/web",
     "test": "vitest run",
     "test:e2e": "npm run e2e -w @clientflow/web",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "crm:fault": "tsx scripts/crm-fault.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",

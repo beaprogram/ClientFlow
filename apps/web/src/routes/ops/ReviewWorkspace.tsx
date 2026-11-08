@@ -12,8 +12,10 @@ import {
   type EventDTO,
   type ExtractedFieldDTO,
   type ExtractedFieldName,
+  type CrmDeliveryDTO,
   type ReviewIssueDTO,
 } from '@clientflow/shared';
+import { CrmBadge } from '../../components/CrmBadge';
 import { DocumentViewer } from '../../components/DocumentViewer';
 import { ProcessingBadge, StatusBadge } from '../../components/StatusBadge';
 import { Timeline } from '../../components/Timeline';
@@ -49,12 +51,19 @@ export function ReviewWorkspace() {
   const detail = useQuery({
     queryKey: ['ops-app', id],
     queryFn: () => api<ApplicationDetailDTO>('GET', `/ops/applications/${id}`),
-    refetchInterval: (q) => (q.state.data?.status === 'processing' || q.state.data?.status === 'submitted' ? 2000 : false),
+    refetchInterval: (q) => {
+      const d = q.state.data;
+      const delivering = d?.crmDelivery && ['pending', 'in_progress', 'retrying'].includes(d.crmDelivery.status);
+      return d?.status === 'processing' || d?.status === 'submitted' || delivering ? 2000 : false;
+    },
   });
   const events = useQuery({
     queryKey: ['ops-events', id],
     queryFn: () => api<{ items: EventDTO[] }>('GET', `/ops/applications/${id}/events`),
-    refetchInterval: detail.data?.status === 'processing' ? 2000 : false,
+    refetchInterval:
+      detail.data?.status === 'processing' || (detail.data?.crmDelivery && detail.data.crmDelivery.status !== 'delivered' && detail.data.crmDelivery.status !== 'needs_attention')
+        ? 2000
+        : false,
   });
 
   const invalidate = () => Promise.all([
@@ -140,6 +149,9 @@ export function ReviewWorkspace() {
         <div className="alert alert-info" role="status"><strong>Waiting for the client.</strong> Requested: {app.infoRequest.message}</div>
       )}
       {app.status === 'processing' && <div className="alert alert-info" role="status">Documents are being processed. This page updates automatically.</div>}
+      {app.crmDelivery && (
+        <CrmPanel delivery={app.crmDelivery} onRetry={() => action.mutate({ method: 'POST', path: `/applications/${id}/crm-delivery/retry` })} busy={action.isPending} />
+      )}
 
       {app.issues.length > 0 && (
         <section className="card issues" aria-labelledby="issues-h">
@@ -246,6 +258,26 @@ export function ReviewWorkspace() {
         </section>
       </div>
     </div>
+  );
+}
+
+function CrmPanel({ delivery, onRetry, busy }: { delivery: CrmDeliveryDTO; onRetry: () => void; busy: boolean }) {
+  const attention = delivery.status === 'needs_attention';
+  return (
+    <section className={`card crm-panel ${attention ? 'crm-panel-alert' : ''}`} aria-labelledby="crm-h">
+      <div className="row-between">
+        <h2 id="crm-h" className="h3">CRM delivery</h2>
+        <CrmBadge status={delivery.status} />
+      </div>
+      <p className="muted small" role="status">
+        {delivery.status === 'delivered' && <>Delivered {formatDate(delivery.deliveredAt)} as <code>{delivery.crmClientId}</code> after {delivery.attempts} attempt{delivery.attempts === 1 ? '' : 's'}.</>}
+        {delivery.status === 'pending' && 'Queued for delivery. The approval is recorded; delivery happens in the background.'}
+        {delivery.status === 'in_progress' && 'Sending to the CRM…'}
+        {delivery.status === 'retrying' && <>Attempt {delivery.attempts} failed{delivery.lastError ? ` (${delivery.lastError})` : ''}. Retrying automatically {formatDate(delivery.nextAttemptAt)}.</>}
+        {attention && <>Delivery stopped after {delivery.attempts} attempt{delivery.attempts === 1 ? '' : 's'}: {delivery.lastError}. The approval is unaffected. Retrying is safe: the CRM will not create a duplicate.</>}
+      </p>
+      {attention && <button className="btn btn-primary btn-sm" onClick={onRetry} disabled={busy}>Retry delivery</button>}
+    </section>
   );
 }
 

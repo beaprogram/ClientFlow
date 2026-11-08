@@ -65,7 +65,7 @@ export function useTestContext(): TestContext {
 
   beforeEach(async () => {
     await db.execute(
-      sql`truncate table events, review_issues, extracted_fields, processing_jobs, documents, applications, sessions, users restart identity cascade`,
+      sql`truncate table crm_deliveries, events, review_issues, extracted_fields, processing_jobs, documents, applications, sessions, users restart identity cascade`,
     );
     await seedUsers(db);
     ctx.storage = new FakeStorage();

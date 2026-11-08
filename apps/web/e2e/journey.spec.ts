@@ -79,6 +79,10 @@ test('client submits, ops reviews a mismatch, corrects a field and approves', as
   await page.getByRole('button', { name: 'Approve' }).click();
   await expect(page.locator('.review-actions').getByText('Approved')).toBeVisible();
   await expect(page.getByText('Application approved')).toBeVisible();
+  // The worker delivers the approved record to the mock CRM in the background.
+  const crm = page.getByRole('region', { name: 'CRM delivery' });
+  await expect(crm.getByText('Delivered', { exact: true })).toBeVisible({ timeout: 15_000 });
+  await expect(crm.getByText(/as crm_[0-9a-f]+ after 1 attempt/)).toBeVisible();
   await signOut(page);
 
   // --- Client sees the outcome ---

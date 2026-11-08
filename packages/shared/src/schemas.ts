@@ -46,6 +46,16 @@ export const EXTRACTED_FIELD_LABELS: Record<ExtractedFieldName, string> = {
   document_date: 'Document date',
 };
 
+export const CRM_DELIVERY_STATUSES = ['pending', 'in_progress', 'retrying', 'delivered', 'needs_attention'] as const;
+export type CrmDeliveryStatus = (typeof CRM_DELIVERY_STATUSES)[number];
+export const CRM_DELIVERY_STATUS_LABELS: Record<CrmDeliveryStatus, string> = {
+  pending: 'Pending',
+  in_progress: 'Sending',
+  retrying: 'Retrying',
+  delivered: 'Delivered',
+  needs_attention: 'Needs attention',
+};
+
 // ---- Uploads --------------------------------------------------------------
 
 export const ALLOWED_UPLOAD_MIME_TYPES = ['application/pdf', 'image/jpeg', 'image/png'] as const;
@@ -128,6 +138,7 @@ export const requestInfoSchema = z.object({
 
 export const opsListQuerySchema = z.object({
   status: z.enum(APPLICATION_STATUSES).optional(),
+  crm: z.enum(CRM_DELIVERY_STATUSES).optional(),
   q: z.string().trim().max(200).optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(25),
