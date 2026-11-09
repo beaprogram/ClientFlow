@@ -6,7 +6,11 @@
  *   npm run demo:seed -- --reset
  *
  * --reset empties the *development* database and the mock CRM first. It refuses to run
- * against a database whose name doesn't look like a dev database.
+ * against a database whose name doesn't look like a dev database, unless --allow-remote-reset.
+ *
+ * Against a deployment (all-in-one server):
+ *   DEMO_API_URL=https://<app>/api DEMO_CRM_URL=https://<app>/mock-crm DEMO_CRM_ADMIN_TOKEN=<token> \
+ *   DATABASE_URL=<neon url> npm run demo:seed -- --reset --allow-remote-reset
  */
 import { readFileSync } from 'node:fs';
 import postgres from 'postgres';
@@ -15,8 +19,12 @@ import { DEMO_PASSWORD, seedUsers } from '../packages/db/src/seed.js';
 import { DEMO_PEOPLE, type DemoPerson } from './demo-people.js';
 
 loadEnv();
-const API = `http://127.0.0.1:${process.env.API_PORT ?? 4000}/api`;
-const CRM = `http://127.0.0.1:${process.env.MOCK_CRM_PORT ?? 4500}`;
+const API = process.env.DEMO_API_URL ?? `http://127.0.0.1:${process.env.API_PORT ?? 4000}/api`;
+const CRM = process.env.DEMO_CRM_URL ?? `http://127.0.0.1:${process.env.MOCK_CRM_PORT ?? 4500}`;
+const crmAdminHeaders: Record<string, string> = {
+  'content-type': 'application/json',
+  ...(process.env.DEMO_CRM_ADMIN_TOKEN ? { 'x-admin-token': process.env.DEMO_CRM_ADMIN_TOKEN } : {}),
+};
 const SAMPLES = new URL('../samples/', import.meta.url);
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -74,13 +82,17 @@ async function submit(p: Person): Promise<string> {
   return app.id as string;
 }
 
-const crmFaults = (faults: string[]) =>
-  fetch(`${CRM}/__admin/faults`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ faults }) });
+async function crmFaults(faults: string[]) {
+  const res = await fetch(`${CRM}/__admin/faults`, { method: 'POST', headers: crmAdminHeaders, body: JSON.stringify({ faults }) });
+  if (!res.ok) throw new Error(`Mock CRM admin rejected the request (${res.status}). Set DEMO_CRM_ADMIN_TOKEN.`);
+}
 
 async function reset() {
   const url = process.env.DATABASE_URL!;
   const dbName = new URL(url).pathname.slice(1);
-  if (!/^clientflow(_dev)?$/.test(dbName)) throw new Error(`Refusing to reset database "${dbName}"`);
+  if (!/^clientflow(_dev)?$/.test(dbName) && !process.argv.includes('--allow-remote-reset')) {
+    throw new Error(`Refusing to reset database "${dbName}". Pass --allow-remote-reset if this really is your demo deployment.`);
+  }
   const { db, close } = createDb(url);
   const sql = postgres(url, { max: 1, onnotice: () => {} });
   await sql`truncate table crm_deliveries, events, review_issues, extracted_fields, processing_jobs, documents, applications, sessions restart identity cascade`;
@@ -88,7 +100,7 @@ async function reset() {
   await seedUsers(db);
   await sql.end();
   await close();
-  await fetch(`${CRM}/__admin/faults`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ clear: true }) });
+  await fetch(`${CRM}/__admin/faults`, { method: 'POST', headers: crmAdminHeaders, body: JSON.stringify({ clear: true }) });
   console.log('Reset development data.');
 }
 

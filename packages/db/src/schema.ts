@@ -119,6 +119,9 @@ export const processingJobs = pgTable(
     attempt: integer('attempt').notNull(),
     status: jobStatusEnum('status').notNull().default('queued'),
     enqueuedAt: timestamp('enqueued_at', { withTimezone: true }),
+    /** Postgres queue driver only: deliveries so far, and when the job may next be received. */
+    receiveCount: integer('receive_count').notNull().default(0),
+    visibleAt: timestamp('visible_at', { withTimezone: true }),
     startedAt: timestamp('started_at', { withTimezone: true }),
     finishedAt: timestamp('finished_at', { withTimezone: true }),
     error: text('error'),

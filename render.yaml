@@ -1,0 +1,48 @@
+# Render Blueprint: one free web service runs the whole app (API + web + worker + mock CRM).
+# Free-tier stack: Render (compute) · Neon (Postgres) · Backblaze B2 (S3-compatible storage).
+# Secrets marked `sync: false` are entered in the Render dashboard when you apply the Blueprint.
+# See docs/deployment.md.
+services:
+  - type: web
+    name: clientflow
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci --include=dev && npm run build:web
+    startCommand: npm run start:prod
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: QUEUE_DRIVER
+        value: postgres
+      - key: WORKER_EXTRACTOR
+        value: auto # stub unless ANTHROPIC_API_KEY is set
+      - key: PROOF_OF_ADDRESS_MAX_AGE_DAYS
+        value: "90"
+      # Neon: use the *direct* (non-pooled) connection string, with sslmode=require
+      - key: DATABASE_URL
+        sync: false
+      # Backblaze B2 (S3-compatible), e.g. endpoint https://s3.us-west-004.backblazeb2.com, region us-west-004
+      - key: AWS_ENDPOINT_URL
+        sync: false
+      - key: AWS_REGION
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: S3_BUCKET
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: CRM_API_KEY
+        generateValue: true
+      - key: MOCK_CRM_ADMIN_TOKEN
+        generateValue: true
+      # Optional: enables Claude extraction (paid API usage; leave unset to stay free)
+      - key: ANTHROPIC_API_KEY
+        sync: false

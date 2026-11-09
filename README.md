@@ -39,6 +39,8 @@ Open http://localhost:5173 and sign in as `ops@clientflow.test` or any demo clie
 
 To use **Claude** for extraction, add `ANTHROPIC_API_KEY=…` to `.env` and restart. Without a key, a deterministic stub extractor is used.
 
+**Deploying for free:** Render + Neon + Backblaze B2, no credit card needed. It runs as one process, with a Postgres-backed queue in place of SQS. See [docs/deployment.md](docs/deployment.md).
+
 ## How it works
 
 ```
@@ -76,7 +78,7 @@ All five planned phases are built. Known limitations:
 
 - **Claude extraction is untested on real API calls.** No API key was available, so it's tested against a mocked SDK client only. Extraction accuracy and model latency are not yet measured.
 - **No tester sessions have been run.** The [protocol](docs/usability-review.md#moderated-tester-protocol) is ready. The current findings come from an audit and walkthroughs, not from users.
-- **Not deployed.** It runs locally with LocalStack. Real AWS needs a bucket with Block Public Access, IAM, and a hosting target.
+- **Not live yet.** A free deployment (Render + Neon + Backblaze B2) is fully configured in [docs/deployment.md](docs/deployment.md) and was tested locally in production mode, but it hasn't been launched. A full AWS deployment (S3, SQS, separate services) isn't scripted.
 - **US-centric matching.** Matching rules are tuned for US-style addresses and Western name order.
 - **No ID expiry check**, because expiry isn't extracted.
 - **No CRM updates after approval.** The CRM receives the record as it was at approval; later edits aren't synced.

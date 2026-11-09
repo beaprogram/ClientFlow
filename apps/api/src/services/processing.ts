@@ -58,11 +58,15 @@ async function sendJob(
 
 /** Re-sends jobs whose initial send failed. Safe to run repeatedly. */
 export async function sweepUnsentJobs(db: DB, queue: Queue, olderThanMs = 60_000): Promise<number> {
-  const cutoff = new Date(Date.now() - olderThanMs);
   const stuck = await db
     .select({ id: processingJobs.id, documentId: processingJobs.documentId })
     .from(processingJobs)
-    .where(and(eq(processingJobs.status, 'queued'), isNull(processingJobs.enqueuedAt), lt(processingJobs.createdAt, cutoff)))
+    .where(and(
+        eq(processingJobs.status, 'queued'),
+        isNull(processingJobs.enqueuedAt),
+        // created_at is written with the DB clock, so compare on the DB clock too.
+        lt(processingJobs.createdAt, sql`now() - make_interval(secs => ${olderThanMs / 1000})`),
+      ))
     .limit(100);
   let sent = 0;
   for (const j of stuck) if (await sendJob(db, queue, j.id, j.documentId)) sent++;

@@ -14,6 +14,7 @@ const app = await buildMockCrm(
     failureRate: rate('MOCK_CRM_FAILURE_RATE'),
     timeoutRate: rate('MOCK_CRM_TIMEOUT_RATE'),
     latencyMs: rate('MOCK_CRM_LATENCY_MS'),
+    adminToken: process.env.MOCK_CRM_ADMIN_TOKEN || undefined,
   },
   { logger: { level: 'info' } },
 );

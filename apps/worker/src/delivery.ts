@@ -1,4 +1,4 @@
-import { and, eq, inArray, lt, lte, or } from '@clientflow/db/orm';
+import { and, eq, inArray, lt, lte, or, sql } from '@clientflow/db/orm';
 import { crmDeliveries, recordEvent, type DB } from '@clientflow/db';
 
 export interface DeliveryDeps {
@@ -28,15 +28,16 @@ type AttemptResult =
  * (a worker died mid-attempt) are reclaimed.
  */
 export async function claimDueDeliveries(db: DB, limit: number, leaseMs: number): Promise<Delivery[]> {
+  // All time comparisons use the database clock: due times are written with the DB's now(),
+  // and app servers' clocks can drift from it.
   return db.transaction(async (tx) => {
-    const now = new Date();
     const due = await tx
       .select({ id: crmDeliveries.id })
       .from(crmDeliveries)
       .where(
         or(
-          and(inArray(crmDeliveries.status, ['pending', 'retrying']), lte(crmDeliveries.nextAttemptAt, now)),
-          and(eq(crmDeliveries.status, 'in_progress'), lt(crmDeliveries.lockedUntil, now)),
+          and(inArray(crmDeliveries.status, ['pending', 'retrying']), lte(crmDeliveries.nextAttemptAt, sql`now()`)),
+          and(eq(crmDeliveries.status, 'in_progress'), lt(crmDeliveries.lockedUntil, sql`now()`)),
         ),
       )
       .orderBy(crmDeliveries.nextAttemptAt)
@@ -45,7 +46,8 @@ export async function claimDueDeliveries(db: DB, limit: number, leaseMs: number)
     if (!due.length) return [];
     return tx
       .update(crmDeliveries)
-      .set({ status: 'in_progress', lockedUntil: new Date(now.getTime() + leaseMs), updatedAt: now })
+      .set({ status: 'in_progress', // Millisecond precision so the lease round-trips exactly through a JS Date (used as the lease token).
+        lockedUntil: sql`date_trunc('milliseconds', now() + make_interval(secs => ${leaseMs / 1000}))`, updatedAt: sql`now()` })
       .where(inArray(crmDeliveries.id, due.map((d) => d.id)))
       .returning();
   });
@@ -106,6 +108,8 @@ export async function attemptDelivery(deps: DeliveryDeps, d: Delivery): Promise<
   const result = await send(deps, d);
   const durationMs = Date.now() - started;
   const now = new Date();
+  // Retry times are relative to the database clock, which the claim query compares against.
+  const [{ dbNow } = { dbNow: now }] = await deps.db.execute<{ dbNow: Date }>(sql`select now() as "dbNow"`).then((r) => r as unknown as { dbNow: Date }[]);
 
   const outcome =
     result.kind === 'retryable' && cycleAttempt >= deps.maxAttempts ? ({ ...result, kind: 'exhausted' } as const) : result;
@@ -117,7 +121,7 @@ export async function attemptDelivery(deps: DeliveryDeps, d: Delivery): Promise<
       set = { ...base, status: 'delivered', crmClientId: outcome.crmClientId, deliveredAt: now, lastStatusCode: outcome.status, lastError: null };
     } else if (outcome.kind === 'retryable') {
       const delay = Math.max(backoffMs(deps, cycleAttempt), outcome.retryAfterMs ?? 0);
-      set = { ...base, status: 'retrying', nextAttemptAt: new Date(now.getTime() + delay), lastStatusCode: outcome.status, lastError: outcome.error };
+      set = { ...base, status: 'retrying', nextAttemptAt: new Date(new Date(dbNow).getTime() + delay), lastStatusCode: outcome.status, lastError: outcome.error };
     } else {
       set = { ...base, status: 'needs_attention', lastStatusCode: outcome.status, lastError: outcome.error };
     }

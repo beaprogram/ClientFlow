@@ -26,6 +26,8 @@ export interface MockCrmOptions {
   timeoutRate?: number; // random stalls (after commit)
   latencyMs?: number;
   random?: () => number;
+  /** When set, /__admin routes require the header `x-admin-token`. Set it on any public deployment. */
+  adminToken?: string;
 }
 
 export async function ensureSchema(sql: Sql) {
@@ -83,6 +85,11 @@ export async function buildMockCrm(opts: MockCrmOptions, fastifyOpts: FastifySer
   };
 
   // ---- Admin (test/demo control) ---------------------------------------------
+  app.addHook('onRequest', async (req, reply) => {
+    if (opts.adminToken && req.url.startsWith('/__admin') && req.headers['x-admin-token'] !== opts.adminToken) {
+      return reply.status(401).send({ error: 'unauthorized' });
+    }
+  });
   app.post<{ Body: { faults?: Fault[]; clear?: boolean } }>('/__admin/faults', async (req) => {
     if (req.body?.clear) {
       faults.length = 0;

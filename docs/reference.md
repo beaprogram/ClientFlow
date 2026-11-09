@@ -7,7 +7,10 @@ Configuration, behavior and API details. For the *why* behind these choices, see
 | Variable | Default | Purpose |
 |---|---|---|
 | `DATABASE_URL`, `TEST_DATABASE_URL` | Postgres on `localhost:5433` | App and test databases |
-| `AWS_ENDPOINT_URL`, `S3_BUCKET`, `SQS_QUEUE_URL` | LocalStack | Remove `AWS_ENDPOINT_URL` to use real AWS |
+| `AWS_ENDPOINT_URL`, `S3_BUCKET`, `SQS_QUEUE_URL` | LocalStack | Remove `AWS_ENDPOINT_URL` to use real AWS, or point it at Backblaze B2 |
+| `QUEUE_DRIVER` | `sqs` | `postgres` uses the `processing_jobs` table as the queue (free hosting, no AWS) |
+| `PORT` | — | Set by hosts such as Render; overrides `API_PORT` |
+| `MOCK_CRM_ADMIN_TOKEN` | — | Required header for the mock CRM's `/__admin` endpoints; set it on any public deployment |
 | `SESSION_SECRET` | — | At least 32 characters |
 | `WORKER_EXTRACTOR` | `auto` | `auto` = Claude if `ANTHROPIC_API_KEY` is set, otherwise the stub; or `claude` / `stub` |
 | `ANTHROPIC_API_KEY` | — | Enables Claude extraction |

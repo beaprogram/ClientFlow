@@ -2,14 +2,17 @@ import { createDb, loadEnv } from '@clientflow/db';
 import { loadConfig } from './config.js';
 import { buildServer } from './server.js';
 import { sweepUnsentJobs } from './services/processing.js';
-import { createSqsQueue } from './services/queue.js';
+import { createPgQueue, createSqsQueue } from './services/queue.js';
 import { createS3Storage } from './services/storage.js';
 
 loadEnv();
 const config = loadConfig();
 const { db, close } = createDb(config.DATABASE_URL);
 const storage = createS3Storage({ bucket: config.S3_BUCKET, region: config.AWS_REGION, endpoint: config.AWS_ENDPOINT_URL });
-const queue = createSqsQueue({ queueUrl: config.SQS_QUEUE_URL, region: config.AWS_REGION, endpoint: config.AWS_ENDPOINT_URL });
+const queue =
+  config.QUEUE_DRIVER === 'postgres'
+    ? createPgQueue()
+    : createSqsQueue({ queueUrl: config.SQS_QUEUE_URL!, region: config.AWS_REGION, endpoint: config.AWS_ENDPOINT_URL });
 
 const app = await buildServer(
   { db, storage, queue, secureCookies: config.NODE_ENV === 'production' },
