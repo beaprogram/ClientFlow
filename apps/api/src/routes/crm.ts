@@ -17,7 +17,7 @@ export const crmRoutes =
       await db.transaction(async (tx) => {
         const [d] = await tx
           .update(crmDeliveries)
-          .set({ status: 'pending', cycleAttempts: 0, nextAttemptAt: new Date(), lockedUntil: null, updatedAt: new Date() })
+          .set({ status: 'pending', cycleAttempts: 0, nextAttemptAt: sql`now()`, lockedUntil: null, updatedAt: new Date() })
           .where(and(eq(crmDeliveries.applicationId, application.id), eq(crmDeliveries.status, 'needs_attention')))
           .returning({ id: crmDeliveries.id, attempts: crmDeliveries.attempts });
         if (!d) {
