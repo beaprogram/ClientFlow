@@ -1,0 +1,115 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Typecheck, lint and Vitest on PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: clientflow
+          POSTGRES_PASSWORD: clientflow
+          POSTGRES_DB: clientflow_test
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U clientflow"
+          --health-interval 2s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Local placeholders only (LocalStack keys, a dev session secret). No model key: the
+      # extractor falls back to its deterministic stub, so CI never calls a paid API.
+      - name: Use the example environment
+        run: cp .env.example .env
+      - run: npm run typecheck
+      - run: npm run lint
+      - name: Vitest unit and integration tests
+        run: npm test
+
+  e2e:
+    name: Playwright journey and accessibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: clientflow
+          POSTGRES_PASSWORD: clientflow
+          POSTGRES_DB: clientflow_test
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U clientflow"
+          --health-interval 2s --health-timeout 5s --health-retries 30
+      localstack:
+        image: localstack/localstack:3.8
+        env:
+          SERVICES: s3,sqs
+          AWS_DEFAULT_REGION: us-east-1
+        ports: ['4566:4566']
+    env:
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Use the example environment
+        run: cp .env.example .env
+      - name: Wait for LocalStack
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fs http://localhost:4566/_localstack/health | grep -Eq '"sqs": "(running|available)"'; then exit 0; fi
+            sleep 2
+          done
+          echo "LocalStack did not become ready" >&2
+          exit 1
+      # Same bucket, CORS rule and e2e queue as the localstack init script in docker-compose.yml.
+      - name: Create the S3 bucket and the e2e queue
+        run: |
+          endpoint=http://localhost:4566
+          aws --endpoint-url "$endpoint" s3 mb s3://clientflow-docs
+          aws --endpoint-url "$endpoint" s3api put-bucket-cors --bucket clientflow-docs --cors-configuration '{
+            "CORSRules": [{
+              "AllowedOrigins": ["http://localhost:5173", "http://localhost:5174"],
+              "AllowedMethods": ["PUT", "GET", "HEAD"],
+              "AllowedHeaders": ["*"],
+              "ExposeHeaders": ["ETag"],
+              "MaxAgeSeconds": 3000
+            }]
+          }'
+          aws --endpoint-url "$endpoint" sqs create-queue --queue-name doc-processing-e2e --attributes VisibilityTimeout=5
+      - name: Install Chromium
+        run: npx -w @clientflow/web playwright install --with-deps chromium
+      - name: Playwright end-to-end and axe WCAG 2.1 AA checks
+        run: npm run test:e2e
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: apps/web/test-results
+          retention-days: 7
