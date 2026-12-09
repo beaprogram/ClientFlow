@@ -49,6 +49,8 @@ test('every screen passes an automated WCAG 2.1 AA audit', async ({ page }) => {
   await audit(page, 'Client status');
 
   await page.getByRole('button', { name: 'Sign out' }).click();
+  // Let the sign-out navigation finish, or the next page.goto can be aborted by it.
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
   await signIn(page, 'ops@clientflow.test');
   await expect(page.getByRole('link', { name: 'Priya Patel' })).toBeVisible();
   await audit(page, 'Ops dashboard');
