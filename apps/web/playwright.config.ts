@@ -22,7 +22,9 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   globalSetup: './e2e/global-setup.ts',
-  use: { baseURL: 'http://localhost:5174', trace: 'retain-on-failure', screenshot: 'only-on-failure' },
+  // Full Chromium in new headless mode, as in playwright.demo.config.ts. The default headless
+  // shell never reported the sign-in button as stable on macOS, so every desktop test timed out.
+  use: { baseURL: 'http://localhost:5174', channel: 'chromium', trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] }, grep: /@mobile/ },
