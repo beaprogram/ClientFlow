@@ -23,7 +23,10 @@
     "demo:record": "npm run demo:seed -- --reset && playwright test -c apps/web/playwright.demo.config.ts",
     "build:web": "npm run build -w @clientflow/web",
     "start:prod": "npm run db:migrate && npm run db:seed && npm run start:all -w @clientflow/api",
-    "bucket:cors": "tsx scripts/configure-bucket.ts"
+    "bucket:cors": "tsx scripts/configure-bucket.ts",
+    "eval:dataset": "tsx eval/dataset/make-dataset.ts",
+    "eval:matching": "tsx eval/run-matching.ts",
+    "eval:extraction": "tsx eval/run-extraction.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",

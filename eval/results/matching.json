@@ -1,0 +1,103 @@
+{
+  "names": {
+    "pairs": 25,
+    "matrix": {
+      "match": {
+        "match": 6,
+        "ambiguous": 1,
+        "mismatch": 0
+      },
+      "ambiguous": {
+        "match": 0,
+        "ambiguous": 12,
+        "mismatch": 1
+      },
+      "mismatch": {
+        "match": 0,
+        "ambiguous": 0,
+        "mismatch": 5
+      }
+    },
+    "accuracy": 0.92,
+    "mismatchesCaught": 1,
+    "mismatchesAccepted": 0,
+    "matchesBlocked": 0,
+    "disagreements": [
+      {
+        "submitted": "Mateo Ferreira",
+        "extracted": "Mx. Mateo Ferreira",
+        "expected": "match",
+        "why": "title",
+        "predicted": "ambiguous"
+      },
+      {
+        "submitted": "Oluwaseun Adeyemi",
+        "extracted": "Seun Adeyemi",
+        "expected": "ambiguous",
+        "why": "short form of given name",
+        "predicted": "mismatch"
+      }
+    ]
+  },
+  "addresses": {
+    "pairs": 25,
+    "matrix": {
+      "match": {
+        "match": 10,
+        "ambiguous": 1,
+        "mismatch": 0
+      },
+      "ambiguous": {
+        "match": 0,
+        "ambiguous": 7,
+        "mismatch": 0
+      },
+      "mismatch": {
+        "match": 0,
+        "ambiguous": 4,
+        "mismatch": 3
+      }
+    },
+    "accuracy": 0.8,
+    "mismatchesCaught": 1,
+    "mismatchesAccepted": 0,
+    "matchesBlocked": 0,
+    "disagreements": [
+      {
+        "submitted": "305 Riverbend Ave, Apt 12C, Madison, WI 53703, United States",
+        "extracted": "305 Riverbend Avenue #12C, Madison, WI 53703",
+        "expected": "match",
+        "why": "# for apartment",
+        "predicted": "ambiguous"
+      },
+      {
+        "submitted": "58 Juniper Court, Reno, NV 89501, United States",
+        "extracted": "85 Juniper Court, Reno, NV 89501",
+        "expected": "mismatch",
+        "why": "house number transposed",
+        "predicted": "ambiguous"
+      },
+      {
+        "submitted": "9 Quarry Road, Unit 3, Albany, NY 12203, United States",
+        "extracted": "9 Quarry Road, Unit 5, Albany, NY 12203",
+        "expected": "mismatch",
+        "why": "different unit",
+        "predicted": "ambiguous"
+      },
+      {
+        "submitted": "1870 Pine Hollow Drive, Tucson, AZ 85719, United States",
+        "extracted": "1807 Pine Hollow Drive, Tucson, AZ 85719",
+        "expected": "mismatch",
+        "why": "different house number",
+        "predicted": "ambiguous"
+      },
+      {
+        "submitted": "4410 Old Mill Pkwy, Raleigh, NC 27606, United States",
+        "extracted": "4410 Old Mill Rd, Raleigh, NC 27606",
+        "expected": "mismatch",
+        "why": "different street type is a different street",
+        "predicted": "ambiguous"
+      }
+    ]
+  }
+}
