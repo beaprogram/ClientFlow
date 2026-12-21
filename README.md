@@ -28,10 +28,12 @@ Not deployed yet. A free-tier deployment (Render, Neon, Backblaze B2) is configu
 
 | Result | Measured | Source |
 |---|---|---|
-| Automated tests | 78 Vitest unit and integration tests on PostgreSQL, 5 Playwright browser runs, all passing in CI | [CI workflow](.github/workflows/ci.yml) |
+| Automated tests | 88 Vitest unit and integration tests on PostgreSQL, 5 Playwright browser runs, all passing in CI | [CI workflow](.github/workflows/ci.yml) |
 | Submission to review | 30 applications (60 documents) submitted at once all reached *Needs review* within 556 ms, about 108 documents/s on one worker | [perf-results.json](docs/perf-results.json) |
 | CRM delivery | 30 approvals delivered within 485 ms, with 0 duplicate CRM clients | [perf-results.json](docs/perf-results.json) |
 | API latency | Every measured endpoint at or under 33.5 ms p99 with 10 concurrent clients; review detail 10.4 ms p99 at 1,487 req/s | [perf-results.json](docs/perf-results.json) |
+| Review rules | On 50 hand-labelled name and address pairs, no real difference was auto-accepted and no identical value was blocked; 4 of 9 real address differences were raised only as warnings | [eval/README.md](eval/README.md) |
+| Extraction accuracy | Not measured yet. A labelled set of 32 synthetic documents and a scoring runner are ready; running it calls a paid API | [eval/README.md](eval/README.md) |
 | Accessibility | Automated axe WCAG 2.1 AA audit passes on every main screen | [a11y.spec.ts](apps/web/e2e/a11y.spec.ts) |
 
 Performance was measured on one laptop (Apple M4, 10 cores, 16 GB) with the load generator, API, PostgreSQL and LocalStack sharing its CPU, using the stub extractor, so model latency is excluded. Conditions and observations are in [docs/performance.md](docs/performance.md).
@@ -98,7 +100,7 @@ npm run typecheck && npm run lint
 npm run bench                 # performance run, writes docs/perf-results.json
 ```
 
-Current verified count: **78 Vitest tests and 5 Playwright runs** (4 scenarios on desktop Chrome, one repeated on a Pixel 7 viewport), passing in [CI](.github/workflows/ci.yml) on every push. The tests use the stub extractor, so no model API is called.
+Current verified count: **88 Vitest tests and 5 Playwright runs** (4 scenarios on desktop Chrome, one repeated on a Pixel 7 viewport), passing in [CI](.github/workflows/ci.yml) on every push. The tests use the stub extractor, so no model API is called.
 
 ## Tech stack
 

@@ -1,0 +1,704 @@
+{
+  "applicants": [
+    {
+      "id": "a01",
+      "name": "Maren Holt",
+      "address": {
+        "line1": "41 Linden Way",
+        "city": "Boise",
+        "region": "ID",
+        "postalCode": "83702",
+        "country": "United States"
+      }
+    },
+    {
+      "id": "a02",
+      "name": "Tobias Okafor-Reyes",
+      "address": {
+        "line1": "9 Quarry Road",
+        "line2": "Unit 3",
+        "city": "Albany",
+        "region": "NY",
+        "postalCode": "12203",
+        "country": "United States"
+      }
+    },
+    {
+      "id": "a03",
+      "name": "Ines Valdés Moreno",
+      "address": {
+        "line1": "1870 Pine Hollow Drive",
+        "city": "Tucson",
+        "region": "AZ",
+        "postalCode": "85719",
+        "country": "United States"
+      }
+    },
+    {
+      "id": "a04",
+      "name": "Kwame Asante",
+      "address": {
+        "line1": "305 Riverbend Ave",
+        "line2": "Apt 12C",
+        "city": "Madison",
+        "region": "WI",
+        "postalCode": "53703",
+        "country": "United States"
+      }
+    },
+    {
+      "id": "a05",
+      "name": "Li Wei Zhang",
+      "address": {
+        "line1": "77 Harbour Street",
+        "city": "Portland",
+        "region": "ME",
+        "postalCode": "04101",
+        "country": "United States"
+      }
+    },
+    {
+      "id": "a06",
+      "name": "Saoirse Byrne",
+      "address": {
+        "line1": "12 Copper Lane",
+        "city": "Missoula",
+        "region": "MT",
+        "postalCode": "59801",
+        "country": "United States"
+      }
+    },
+    {
+      "id": "a07",
+      "name": "Dmitri Volkov",
+      "address": {
+        "line1": "4410 Old Mill Pkwy",
+        "city": "Raleigh",
+        "region": "NC",
+        "postalCode": "27606",
+        "country": "United States"
+      }
+    },
+    {
+      "id": "a08",
+      "name": "Amara Nwosu",
+      "address": {
+        "line1": "58 Juniper Court",
+        "city": "Reno",
+        "region": "NV",
+        "postalCode": "89501",
+        "country": "United States"
+      }
+    },
+    {
+      "id": "a09",
+      "name": "Henrik Lindqvist",
+      "address": {
+        "line1": "230 Fairview Blvd",
+        "line2": "Suite 4",
+        "city": "Fargo",
+        "region": "ND",
+        "postalCode": "58102",
+        "country": "United States"
+      }
+    },
+    {
+      "id": "a10",
+      "name": "Priyanka Rao",
+      "address": {
+        "line1": "16 Orchard Terrace",
+        "city": "Eugene",
+        "region": "OR",
+        "postalCode": "97401",
+        "country": "United States"
+      }
+    },
+    {
+      "id": "a11",
+      "name": "Mateo Ferreira",
+      "address": {
+        "line1": "902 Sandstone Ct",
+        "city": "Santa Fe",
+        "region": "NM",
+        "postalCode": "87501",
+        "country": "United States"
+      }
+    },
+    {
+      "id": "a12",
+      "name": "Yuki Tanabe",
+      "address": {
+        "line1": "3 Willow Bend",
+        "city": "Burlington",
+        "region": "VT",
+        "postalCode": "05401",
+        "country": "United States"
+      }
+    },
+    {
+      "id": "a13",
+      "name": "Oluwaseun Adeyemi",
+      "address": {
+        "line1": "615 Cedar Ridge Road",
+        "city": "Lincoln",
+        "region": "NE",
+        "postalCode": "68508",
+        "country": "United States"
+      }
+    },
+    {
+      "id": "a14",
+      "name": "Clara Beaumont",
+      "address": {
+        "line1": "27 Rue Garden Street",
+        "line2": "Apartment 2",
+        "city": "Dover",
+        "region": "DE",
+        "postalCode": "19901",
+        "country": "United States"
+      }
+    },
+    {
+      "id": "a15",
+      "name": "Rafael Domínguez",
+      "address": {
+        "line1": "1140 Mesa Verde Lane",
+        "city": "El Paso",
+        "region": "TX",
+        "postalCode": "79902",
+        "country": "United States"
+      }
+    },
+    {
+      "id": "a16",
+      "name": "Freya Andersen",
+      "address": {
+        "line1": "88 Northgate Square",
+        "city": "Duluth",
+        "region": "MN",
+        "postalCode": "55802",
+        "country": "United States"
+      }
+    }
+  ],
+  "documents": [
+    {
+      "file": "a01_id.pdf",
+      "applicant": "a01",
+      "kind": "id_document",
+      "gold": {
+        "name": "Maren Holt",
+        "document_date": "2019-01-01"
+      },
+      "text": "STATE OF EXAMPLE - IDENTIFICATION CARD (FICTIONAL)\nName: MAREN HOLT\nDate of birth: 1970-01-10\nCard no.: EV-A01-0000\nDate of issue: 2019-01-01\nExpires: 2029-01-01",
+      "features": [
+        "date:iso",
+        "distractor:birth-and-expiry",
+        "name:upper"
+      ]
+    },
+    {
+      "file": "a01_poa.pdf",
+      "applicant": "a01",
+      "kind": "proof_of_address",
+      "gold": {
+        "name": "Maren Holt",
+        "address": "41 Linden Way, Boise, ID 83702, United States",
+        "document_date": "2026-01-05"
+      },
+      "text": "Northwind Electric (fictional)\nStatement date: January 5, 2026\nBilling period ends: January 1, 2026\nPayment due: January 28, 2026\nAccount holder: MAREN HOLT\nService address:\n41 Linden Way\nBoise, ID 83702\nUnited States\nAmount due: $84.17",
+      "features": [
+        "date:long-us",
+        "distractor:due-and-period-end",
+        "lines:3",
+        "name:upper"
+      ]
+    },
+    {
+      "file": "a02_id.pdf",
+      "applicant": "a02",
+      "kind": "id_document",
+      "gold": {
+        "name": "Tobias Okafor-Reyes",
+        "document_date": "2020-02-04"
+      },
+      "text": "STATE OF EXAMPLE - IDENTIFICATION CARD (FICTIONAL)\nSurname, given names: OKAFOR-REYES, Tobias\nDate of birth: 11 FEB 1971\nCard no.: EV-A02-0000\nDate of issue: 04 FEB 2020\nExpires: 04 FEB 2030",
+      "features": [
+        "date:dmy-upper",
+        "distractor:birth-and-expiry",
+        "name:surname-first"
+      ]
+    },
+    {
+      "file": "a02_poa.pdf",
+      "applicant": "a02",
+      "kind": "proof_of_address",
+      "gold": {
+        "name": "Tobias Okafor-Reyes",
+        "address": "9 Quarry Road, Unit 3, Albany, NY 12203, United States",
+        "document_date": "2026-02-06"
+      },
+      "text": "Bluewater Utilities (fictional)\nStatement date: 02/06/2026\nBilling period ends: 02/01/2026\nPayment due: 02/28/2026\nAccount holder: Tobias Okafor-Reyes\nService address:\n9 Quarry Road\nUnit 3\nAlbany, NY 12203\nUnited States\nAmount due: $84.17",
+      "features": [
+        "date:slash-us",
+        "distractor:due-and-period-end",
+        "lines:4",
+        "name:plain"
+      ]
+    },
+    {
+      "file": "a03_id.pdf",
+      "applicant": "a03",
+      "kind": "id_document",
+      "gold": {
+        "name": "Ines Valdés Moreno",
+        "document_date": "2021-03-07"
+      },
+      "text": "STATE OF EXAMPLE - IDENTIFICATION CARD (FICTIONAL)\nName: Ines Valdés Moreno\nDate of birth: March 12, 1972\nCard no.: EV-A03-0000\nDate of issue: March 7, 2021\nExpires: March 7, 2031",
+      "features": [
+        "date:long-us",
+        "distractor:birth-and-expiry",
+        "name:plain"
+      ]
+    },
+    {
+      "file": "a03_poa.pdf",
+      "applicant": "a03",
+      "kind": "proof_of_address",
+      "gold": {
+        "name": "Ines Valdés Moreno",
+        "address": "1870 Pine Hollow Drive, Tucson, AZ 85719, United States",
+        "document_date": "2026-03-07"
+      },
+      "text": "Summit Telecom (fictional)\nStatement date: 07.03.2026\nBilling period ends: 01.03.2026\nPayment due: 28.03.2026\nAccount holder: Mx. Ines Valdés Moreno\nService address:\n1870 Pine Hollow Drive\nTucson, AZ 85719\nUnited States\nAmount due: $84.17",
+      "features": [
+        "date:dot-eu",
+        "distractor:due-and-period-end",
+        "lines:3",
+        "name:title"
+      ]
+    },
+    {
+      "file": "a04_id.pdf",
+      "applicant": "a04",
+      "kind": "id_document",
+      "gold": {
+        "name": "Kwame Asante",
+        "document_date": "2022-04-10"
+      },
+      "text": "STATE OF EXAMPLE - IDENTIFICATION CARD (FICTIONAL)\nName: KWAME ASANTE\nDate of birth: 04/13/1973\nCard no.: EV-A04-0000\nDate of issue: 04/10/2022\nExpires: 04/10/2032",
+      "features": [
+        "date:slash-us",
+        "distractor:birth-and-expiry",
+        "name:upper"
+      ]
+    },
+    {
+      "file": "a04_poa.pdf",
+      "applicant": "a04",
+      "kind": "proof_of_address",
+      "gold": {
+        "name": "Kwame Asante",
+        "address": "305 Riverbend Ave, Apt 12C, Madison, WI 53703, United States",
+        "document_date": "2026-04-08"
+      },
+      "text": "Prairie Gas & Heat (fictional)\nStatement date: 2026-04-08\nBilling period ends: 2026-04-01\nPayment due: 2026-04-28\nAccount holder: KWAME ASANTE\nService details are on page 2.\nService address:\n305 Riverbend Ave\nApt 12C\nMadison, WI 53703\nUnited States\nAmount due: $84.17",
+      "features": [
+        "date:iso",
+        "distractor:due-and-period-end",
+        "lines:4",
+        "address:page-2",
+        "name:upper"
+      ]
+    },
+    {
+      "file": "a05_id.pdf",
+      "applicant": "a05",
+      "kind": "id_document",
+      "gold": {
+        "name": "Li Wei Zhang",
+        "document_date": "2023-05-13"
+      },
+      "text": "STATE OF EXAMPLE - IDENTIFICATION CARD (FICTIONAL)\nSurname, given names: ZHANG, Li Wei\nDate of birth: 14.05.1974\nCard no.: EV-A05-0000\nDate of issue: 13.05.2023\nExpires: 13.05.2033",
+      "features": [
+        "date:dot-eu",
+        "distractor:birth-and-expiry",
+        "name:surname-first"
+      ]
+    },
+    {
+      "file": "a05_poa.pdf",
+      "applicant": "a05",
+      "kind": "proof_of_address",
+      "gold": {
+        "name": "Li Wei Zhang",
+        "address": "19 Ferry Landing, Bangor, ME 04401, United States",
+        "document_date": "2026-05-09"
+      },
+      "text": "Northwind Electric (fictional)\nStatement date: 09 MAY 2026\nBilling period ends: 01 MAY 2026\nPayment due: 28 MAY 2026\nAccount holder: Li Wei Zhang\nService address:\n19 Ferry Landing\nBangor, ME 04401\nUnited States\nAmount due: $84.17",
+      "features": [
+        "date:dmy-upper",
+        "distractor:due-and-period-end",
+        "lines:3",
+        "name:plain",
+        "address:differs-from-application"
+      ]
+    },
+    {
+      "file": "a06_id.pdf",
+      "applicant": "a06",
+      "kind": "id_document",
+      "gold": {
+        "name": "Saoirse Byrne",
+        "document_date": "2024-06-16"
+      },
+      "text": "STATE OF EXAMPLE - IDENTIFICATION CARD (FICTIONAL)\nName: Saoirse Byrne\nDate of birth: 1975-06-15\nCard no.: EV-A06-0000\nDate of issue: 2024-06-16\nExpires: 2034-06-16",
+      "features": [
+        "date:iso",
+        "distractor:birth-and-expiry",
+        "name:plain"
+      ]
+    },
+    {
+      "file": "a06_poa.pdf",
+      "applicant": "a06",
+      "kind": "proof_of_address",
+      "gold": {
+        "name": "Saoirse Byrne",
+        "address": "12 Copper Lane, Missoula, MT 59801, United States",
+        "document_date": "2026-06-10"
+      },
+      "text": "Bluewater Utilities (fictional)\nStatement date: June 10, 2026\nBilling period ends: June 1, 2026\nPayment due: June 28, 2026\nAccount holder: Mx. Saoirse Byrne\nService address:\n12 Copper Lane\nMissoula, MT 59801\nUnited States\nAmount due: $84.17",
+      "features": [
+        "date:long-us",
+        "distractor:due-and-period-end",
+        "lines:3",
+        "name:title"
+      ]
+    },
+    {
+      "file": "a07_id.pdf",
+      "applicant": "a07",
+      "kind": "id_document",
+      "gold": {
+        "name": "Dmitri Volkov",
+        "document_date": "2019-07-19"
+      },
+      "text": "STATE OF EXAMPLE - IDENTIFICATION CARD (FICTIONAL)\nName: DMITRI VOLKOV\nDate of birth: 16 JUL 1976\nCard no.: EV-A07-0000\nDate of issue: 19 JUL 2019\nExpires: 19 JUL 2029",
+      "features": [
+        "date:dmy-upper",
+        "distractor:birth-and-expiry",
+        "name:upper",
+        "rotated"
+      ]
+    },
+    {
+      "file": "a07_poa.pdf",
+      "applicant": "a07",
+      "kind": "proof_of_address",
+      "gold": {
+        "name": "Dmitri Volkov",
+        "address": "4410 Old Mill Pkwy, Raleigh, NC 27606, United States",
+        "document_date": "2026-07-11"
+      },
+      "text": "Summit Telecom (fictional)\nStatement date: 07/11/2026\nBilling period ends: 07/01/2026\nPayment due: 07/28/2026\nAccount holder: DMITRI VOLKOV\nService address:\n4410 Old Mill Pkwy\nRaleigh, NC 27606\nUnited States\nAmount due: $84.17",
+      "features": [
+        "date:slash-us",
+        "distractor:due-and-period-end",
+        "lines:3",
+        "name:upper"
+      ]
+    },
+    {
+      "file": "a08_id.pdf",
+      "applicant": "a08",
+      "kind": "id_document",
+      "gold": {
+        "name": "Amara Nwosu",
+        "document_date": "2020-08-22"
+      },
+      "text": "STATE OF EXAMPLE - IDENTIFICATION CARD (FICTIONAL)\nSurname, given names: NWOSU, Amara\nDate of birth: August 17, 1977\nCard no.: EV-A08-0000\nDate of issue: August 22, 2020\nExpires: August 22, 2030",
+      "features": [
+        "date:long-us",
+        "distractor:birth-and-expiry",
+        "name:surname-first"
+      ]
+    },
+    {
+      "file": "a08_poa.pdf",
+      "applicant": "a08",
+      "kind": "proof_of_address",
+      "gold": {
+        "name": "Amara Nwosu",
+        "address": "58 Juniper Court, Reno, NV 89501, United States",
+        "document_date": "2026-08-12"
+      },
+      "text": "Prairie Gas & Heat (fictional)\nStatement date: 12.08.2026\nBilling period ends: 01.08.2026\nPayment due: 28.08.2026\nAccount holder: Amara Nwosu\nService address:\n58 Juniper Court\nReno, NV 89501\nUnited States\nAmount due: $84.17",
+      "features": [
+        "date:dot-eu",
+        "distractor:due-and-period-end",
+        "lines:3",
+        "name:plain"
+      ]
+    },
+    {
+      "file": "a09_id.pdf",
+      "applicant": "a09",
+      "kind": "id_document",
+      "gold": {
+        "name": "Henrik Lindqvist",
+        "document_date": "2021-09-25"
+      },
+      "text": "STATE OF EXAMPLE - IDENTIFICATION CARD (FICTIONAL)\nName: Henrik Lindqvist\nDate of birth: 09/18/1978\nCard no.: EV-A09-0000\nDate of issue: 09/25/2021\nExpires: 09/25/2031",
+      "features": [
+        "date:slash-us",
+        "distractor:birth-and-expiry",
+        "name:plain"
+      ]
+    },
+    {
+      "file": "a09_poa.pdf",
+      "applicant": "a09",
+      "kind": "proof_of_address",
+      "gold": {
+        "name": "Henrik Lindqvist",
+        "address": "230 Fairview Blvd, Suite 4, Fargo, ND 58102, United States",
+        "document_date": "2026-09-13"
+      },
+      "text": "Northwind Electric (fictional)\nStatement date: 2026-09-13\nBilling period ends: 2026-09-01\nPayment due: 2026-09-28\nAccount holder: Mx. Henrik Lindqvist\nService details are on page 2.\nService address:\n230 Fairview Blvd\nSuite 4\nFargo, ND 58102\nUnited States\nAmount due: $84.17",
+      "features": [
+        "date:iso",
+        "distractor:due-and-period-end",
+        "lines:4",
+        "address:page-2",
+        "name:title"
+      ]
+    },
+    {
+      "file": "a10_id.pdf",
+      "applicant": "a10",
+      "kind": "id_document",
+      "gold": {
+        "name": "Priyanka Rao",
+        "document_date": "2022-10-01"
+      },
+      "text": "STATE OF EXAMPLE - IDENTIFICATION CARD (FICTIONAL)\nName: PRIYANKA RAO\nDate of birth: 10.01.1979\nCard no.: EV-A10-0000\nDate of issue: 01.10.2022\nExpires: 01.10.2032",
+      "features": [
+        "date:dot-eu",
+        "distractor:birth-and-expiry",
+        "name:upper"
+      ]
+    },
+    {
+      "file": "a10_poa.pdf",
+      "applicant": "a10",
+      "kind": "proof_of_address",
+      "gold": {
+        "name": "Priyanka Rao",
+        "address": "16 Orchard Terrace, Eugene, OR 97401, United States",
+        "document_date": "2026-01-14"
+      },
+      "text": "Bluewater Utilities (fictional)\nStatement date: 14 JAN 2026\nBilling period ends: 01 JAN 2026\nPayment due: 28 JAN 2026\nAccount holder: PRIYANKA RAO\nService address:\n16 Orchard Terrace\nEugene, OR 97401\nUnited States\nAmount due: $84.17",
+      "features": [
+        "date:dmy-upper",
+        "distractor:due-and-period-end",
+        "lines:3",
+        "name:upper"
+      ]
+    },
+    {
+      "file": "a11_id.pdf",
+      "applicant": "a11",
+      "kind": "id_document",
+      "gold": {
+        "name": "Mateo Ferreira",
+        "document_date": "2023-11-04"
+      },
+      "text": "STATE OF EXAMPLE - IDENTIFICATION CARD (FICTIONAL)\nSurname, given names: FERREIRA, Mateo\nDate of birth: 1980-02-11\nCard no.: EV-A11-0000\nDate of issue: 2023-11-04\nExpires: 2033-11-04",
+      "features": [
+        "date:iso",
+        "distractor:birth-and-expiry",
+        "name:surname-first"
+      ]
+    },
+    {
+      "file": "a11_poa.pdf",
+      "applicant": "a11",
+      "kind": "proof_of_address",
+      "gold": {
+        "name": "Mateo Ferreira",
+        "address": "902 Sandstone Ct, Santa Fe, NM 87501, United States",
+        "document_date": "2026-02-15"
+      },
+      "text": "Summit Telecom (fictional)\nStatement date: February 15, 2026\nBilling period ends: February 1, 2026\nPayment due: February 28, 2026\nAccount holder: Mateo Ferreira\nService address:\n902 Sandstone Ct\nSanta Fe, NM 87501\nUnited States\nAmount due: $84.17",
+      "features": [
+        "date:long-us",
+        "distractor:due-and-period-end",
+        "lines:3",
+        "name:plain"
+      ]
+    },
+    {
+      "file": "a12_id.pdf",
+      "applicant": "a12",
+      "kind": "id_document",
+      "gold": {
+        "name": null,
+        "document_date": "2024-12-07"
+      },
+      "text": "STATE OF EXAMPLE - IDENTIFICATION CARD (FICTIONAL)\nDate of birth: 12 MAR 1981\nCard no.: EV-A12-0000\nDate of issue: 07 DEC 2024\nExpires: 07 DEC 2034",
+      "features": [
+        "date:dmy-upper",
+        "distractor:birth-and-expiry",
+        "name:plain",
+        "name:absent"
+      ]
+    },
+    {
+      "file": "a12_poa.pdf",
+      "applicant": "a12",
+      "kind": "proof_of_address",
+      "gold": {
+        "name": "Yuki Tanabe",
+        "address": "3 Willow Bend, Burlington, VT 05401, United States",
+        "document_date": "2026-03-16"
+      },
+      "text": "Prairie Gas & Heat (fictional)\nStatement date: 03/16/2026\nBilling period ends: 03/01/2026\nPayment due: 03/28/2026\nAccount holder: Mx. Yuki Tanabe\nService address:\n3 Willow Bend\nBurlington, VT 05401\nUnited States\nAmount due: $84.17",
+      "features": [
+        "date:slash-us",
+        "distractor:due-and-period-end",
+        "lines:3",
+        "name:title"
+      ]
+    },
+    {
+      "file": "a13_id.pdf",
+      "applicant": "a13",
+      "kind": "id_document",
+      "gold": {
+        "name": "Oluwaseun Adeyemi",
+        "document_date": "2019-01-10"
+      },
+      "text": "STATE OF EXAMPLE - IDENTIFICATION CARD (FICTIONAL)\nName: OLUWASEUN ADEYEMI\nDate of birth: April 13, 1982\nCard no.: EV-A13-0000\nDate of issue: January 10, 2019\nExpires: January 10, 2029",
+      "features": [
+        "date:long-us",
+        "distractor:birth-and-expiry",
+        "name:upper"
+      ]
+    },
+    {
+      "file": "a13_poa.pdf",
+      "applicant": "a13",
+      "kind": "proof_of_address",
+      "gold": {
+        "name": "Oluwaseun Adeyemi",
+        "address": "615 Cedar Ridge Road, Lincoln, NE 68508, United States",
+        "document_date": "2026-04-17"
+      },
+      "text": "Northwind Electric (fictional)\nStatement date: 17.04.2026\nBilling period ends: 01.04.2026\nPayment due: 28.04.2026\nAccount holder: OLUWASEUN ADEYEMI\nService address:\n615 Cedar Ridge Road\nLincoln, NE 68508\nUnited States\nAmount due: $84.17",
+      "features": [
+        "date:dot-eu",
+        "distractor:due-and-period-end",
+        "lines:3",
+        "name:upper"
+      ]
+    },
+    {
+      "file": "a14_id.pdf",
+      "applicant": "a14",
+      "kind": "id_document",
+      "gold": {
+        "name": "Clara Beaumont",
+        "document_date": "2020-02-13"
+      },
+      "text": "STATE OF EXAMPLE - IDENTIFICATION CARD (FICTIONAL)\nSurname, given names: BEAUMONT, Clara\nDate of birth: 05/14/1983\nCard no.: EV-A14-0000\nDate of issue: 02/13/2020\nExpires: 02/13/2030",
+      "features": [
+        "date:slash-us",
+        "distractor:birth-and-expiry",
+        "name:surname-first"
+      ]
+    },
+    {
+      "file": "a14_poa.pdf",
+      "applicant": "a14",
+      "kind": "proof_of_address",
+      "gold": {
+        "name": "Clara Beaumont",
+        "address": "27 Rue Garden Street, Apartment 2, Dover, DE 19901, United States",
+        "document_date": "2026-05-18"
+      },
+      "text": "Bluewater Utilities (fictional)\nStatement date: 2026-05-18\nBilling period ends: 2026-05-01\nPayment due: 2026-05-28\nAccount holder: Clara Beaumont\nService details are on page 2.\nService address:\n27 Rue Garden Street\nApartment 2\nDover, DE 19901\nUnited States\nAmount due: $84.17",
+      "features": [
+        "date:iso",
+        "distractor:due-and-period-end",
+        "lines:4",
+        "address:page-2",
+        "name:plain"
+      ]
+    },
+    {
+      "file": "a15_id.pdf",
+      "applicant": "a15",
+      "kind": "id_document",
+      "gold": {
+        "name": "Rafael Domínguez",
+        "document_date": "2021-03-16"
+      },
+      "text": "STATE OF EXAMPLE - IDENTIFICATION CARD (FICTIONAL)\nName: Rafael Domínguez\nDate of birth: 15.06.1984\nCard no.: EV-A15-0000\nDate of issue: 16.03.2021\nExpires: 16.03.2031",
+      "features": [
+        "date:dot-eu",
+        "distractor:birth-and-expiry",
+        "name:plain"
+      ]
+    },
+    {
+      "file": "a15_poa.pdf",
+      "applicant": "a15",
+      "kind": "proof_of_address",
+      "gold": {
+        "name": "Rafael Domínguez",
+        "address": "1140 Mesa Verde Lane, El Paso, TX 79902, United States",
+        "document_date": "2026-06-19"
+      },
+      "text": "Summit Telecom (fictional)\nStatement date: 19 JUN 2026\nBilling period ends: 01 JUN 2026\nPayment due: 28 JUN 2026\nAccount holder: Mx. Rafael Domínguez\nService address:\n1140 Mesa Verde Lane\nEl Paso, TX 79902\nUnited States\nAmount due: $84.17",
+      "features": [
+        "date:dmy-upper",
+        "distractor:due-and-period-end",
+        "lines:3",
+        "name:title"
+      ]
+    },
+    {
+      "file": "a16_id.pdf",
+      "applicant": "a16",
+      "kind": "id_document",
+      "gold": {
+        "name": "Freya Andersen",
+        "document_date": "2022-04-19"
+      },
+      "text": "STATE OF EXAMPLE - IDENTIFICATION CARD (FICTIONAL)\nName: FREYA ANDERSEN\nDate of birth: 1985-07-16\nCard no.: EV-A16-0000\nDate of issue: 2022-04-19\nExpires: 2032-04-19",
+      "features": [
+        "date:iso",
+        "distractor:birth-and-expiry",
+        "name:upper"
+      ]
+    },
+    {
+      "file": "a16_poa.pdf",
+      "applicant": "a16",
+      "kind": "proof_of_address",
+      "gold": {
+        "name": "Freya Andersen",
+        "address": "88 Northgate Square, Duluth, MN 55802, United States",
+        "document_date": "2026-07-20"
+      },
+      "text": "Prairie Gas & Heat (fictional)\nStatement date: July 20, 2026\nBilling period ends: July 1, 2026\nPayment due: July 28, 2026\nAccount holder: FREYA ANDERSEN\nService address:\n88 Northgate Square\nDuluth, MN 55802\nUnited States\nAmount due: $84.17",
+      "features": [
+        "date:long-us",
+        "distractor:due-and-period-end",
+        "lines:3",
+        "name:upper"
+      ]
+    }
+  ]
+}
