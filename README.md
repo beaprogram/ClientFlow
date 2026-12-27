@@ -94,7 +94,7 @@ Open http://localhost:5173 and sign in as `ops@clientflow.test` or any demo clie
 ## Tests
 
 ```bash
-npm test                      # Vitest: 78 unit and integration tests against PostgreSQL
+npm test                      # Vitest: 88 unit and integration tests against PostgreSQL
 npm run test:e2e              # Playwright: full stack in Chromium, plus the axe audit
 npm run typecheck && npm run lint
 npm run bench                 # performance run, writes docs/perf-results.json
