@@ -62,7 +62,7 @@ const clientSchema = z.object({
     postalCode: z.string().min(1),
     country: z.string().min(1),
   }),
-  onboarding: z.record(z.unknown()).optional(),
+  onboarding: z.record(z.string(), z.unknown()).optional(),
 });
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

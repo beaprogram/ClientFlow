@@ -65,7 +65,7 @@ export const uploadRequestSchema = z.object({
   kind: z.enum(DOCUMENT_KINDS),
   filename: z.string().trim().min(1).max(200),
   mime: z.enum(ALLOWED_UPLOAD_MIME_TYPES, {
-    errorMap: () => ({ message: 'Unsupported file type. Upload a PDF, JPEG or PNG.' }),
+    error: 'Unsupported file type. Upload a PDF, JPEG or PNG.',
   }),
   size: z
     .number()
