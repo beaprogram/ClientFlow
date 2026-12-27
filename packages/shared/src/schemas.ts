@@ -106,6 +106,8 @@ export const onboardingFormSchema = z.object({
   country: required('country').max(100),
 });
 export type OnboardingForm = z.infer<typeof onboardingFormSchema>;
+/** What the form holds before validation fills in the defaults. */
+export type OnboardingFormInput = z.input<typeof onboardingFormSchema>;
 /**
  * Drafts may be partially filled, including blank fields. Strict validation
  * (onboardingFormSchema) runs on submit.
