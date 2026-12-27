@@ -11,13 +11,13 @@
   },
   "dependencies": {
     "@clientflow/shared": "*",
-    "@hookform/resolvers": "^3.9.1",
+    "@hookform/resolvers": "^7.0.29",
     "@tanstack/react-query": "^5.62.8",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-hook-form": "^7.54.1",
-    "react-router-dom": "^6.28.0",
-    "zod": "^3.25.76"
+    "react-router-dom": "^7.18.8",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",

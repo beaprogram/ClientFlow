@@ -47,7 +47,7 @@ The demo assumes the **stub extractor** (no `ANTHROPIC_API_KEY`). The documents 
    - Elena's history: a 503, then a timeout after the CRM had already saved, then a replay. One client, no duplicate.
 6. **Engineering (30 s).**
    - Outbox plus idempotency keys, `SKIP LOCKED` leases, separate business and technical status.
-   - 93 automated tests (88 Vitest, 5 Playwright including a 9-screen axe audit); performance figures are measured, not estimated.
+   - 94 automated tests (89 Vitest, 5 Playwright including a 9-screen axe audit); performance figures are measured, not estimated.
    - AI only suggests; a person approves.
 
 ## Questions to expect

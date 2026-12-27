@@ -9,6 +9,7 @@ import {
   type ApplicationDTO,
   type DocumentKind,
   type OnboardingForm as FormValues,
+  type OnboardingFormInput,
 } from '@clientflow/shared';
 import { FileUpload } from '../../components/FileUpload';
 import { api, ApiError } from '../../lib/api';
@@ -41,7 +42,7 @@ export function OnboardingForm({ application }: { application: ApplicationDTO })
   usePageTitle(application.status === 'awaiting_client' ? 'Update your application' : 'Open your account');
 
   const defaults = Object.fromEntries(FIELDS.map((f) => [f.name, application.form[f.name] ?? ''])) as FormValues;
-  const { register, handleSubmit, getValues, setError, watch, formState: { errors, isSubmitting } } = useForm<FormValues>({
+  const { register, handleSubmit, getValues, setError, watch, formState: { errors, isSubmitting } } = useForm<OnboardingFormInput, unknown, FormValues>({
     resolver: zodResolver(onboardingFormSchema),
     defaultValues: defaults,
     mode: 'onTouched',

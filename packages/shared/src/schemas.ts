@@ -65,7 +65,7 @@ export const uploadRequestSchema = z.object({
   kind: z.enum(DOCUMENT_KINDS),
   filename: z.string().trim().min(1).max(200),
   mime: z.enum(ALLOWED_UPLOAD_MIME_TYPES, {
-    errorMap: () => ({ message: 'Unsupported file type. Upload a PDF, JPEG or PNG.' }),
+    error: 'Unsupported file type. Upload a PDF, JPEG or PNG.',
   }),
   size: z
     .number()
@@ -106,6 +106,8 @@ export const onboardingFormSchema = z.object({
   country: required('country').max(100),
 });
 export type OnboardingForm = z.infer<typeof onboardingFormSchema>;
+/** What the form holds before validation fills in the defaults. */
+export type OnboardingFormInput = z.input<typeof onboardingFormSchema>;
 /**
  * Drafts may be partially filled, including blank fields. Strict validation
  * (onboardingFormSchema) runs on submit.
